@@ -1,0 +1,11 @@
+# 英文自定义词典 / Custom dictionary for English tokenization
+# 每行一个词条。词组中的空格在分词阶段以 "_" 连接，作为一个整体词项参与 c-TF-IDF 计算，
+# 避免专名与固定表达被拆散后失去整体语义。空行与以 # 开头的行会被忽略。
+Chloe Zhao
+Jessie Buckley
+Paul Mescal
+William Shakespeare
+Chinese director
+Stratford upon Avon
+to be or not to be
+Hamnet Shakespeare

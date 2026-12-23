@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《哈姆奈特》IMDb 英文用户影评主题建模与情感分析 | BERTopic × Hamnet</title>
+<meta name="description" content="基于 BERTopic 的《哈姆奈特》(Hamnet) IMDb 英文用户影评主题建模与星级弱监督情感分析静态展示页">
+<style>
+:root{
+  --bg:#f8f7f3; --surface:#ffffff; --ink:#1e2430; --muted:#5d6675; --line:#e3e1d9;
+  --accent:#7b3f4a; --accent-soft:#f5eaec; --pos:#4b8b6b; --neu:#d6a354; --neg:#c25d5d;
+  --shadow:0 2px 14px rgba(30,36,48,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;font-size:15px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:20;background:rgba(248,247,243,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:62px;gap:16px}
+.brand{font-weight:700;letter-spacing:.02em;font-size:15px;white-space:nowrap}
+.brand span{color:var(--accent)}
+nav{display:flex;gap:20px;flex-wrap:wrap;font-size:13px}
+nav a{color:var(--muted);font-weight:500}
+nav a:hover{color:var(--accent)}
+.hero{padding:72px 0 54px;border-bottom:1px solid var(--line);background:linear-gradient(160deg,#fff 0%,#f8f7f3 70%)}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:14px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.25;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
+h1 em{color:var(--accent);font-style:italic}
+.sub{color:var(--muted);font-size:16px;max-width:780px;margin:0 0 28px}
+.lead{font-size:15px;max-width:860px;margin:0}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.pill{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin-top:38px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+section{padding:54px 0;border-bottom:1px solid var(--line)}
+h2{font-size:23px;margin:0 0 6px;letter-spacing:-.01em}
+h2 .en{font-size:13px;color:var(--muted);font-weight:500;margin-left:10px;letter-spacing:0}
+.sec-desc{color:var(--muted);margin:0 0 26px;max-width:860px}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 24px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 14px;font-size:15px}
+.card h3 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
+.step i{font-style:normal;font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.08em}
+.step b{display:block;font-size:13px;margin:4px 0}
+.step span{font-size:12px;color:var(--muted);line-height:1.5;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted);font-weight:600;background:#faf9f6}
+td.num,th.num{text-align:right}
+tbody tr:hover{background:#faf9f6}
+.bar-row{display:grid;grid-template-columns:44px 1fr 62px;gap:10px;align-items:center;margin:10px 0;font-size:13px}
+.bar-track{display:flex;height:24px;border-radius:5px;overflow:hidden;background:#eee}
+.bar-seg{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;transition:opacity .2s}
+.bar-seg:hover{opacity:.82}
+.bar-seg.neg{background:var(--neg)} .bar-seg.neu{background:var(--neu)} .bar-seg.pos{background:var(--pos)}
+.bar-num{text-align:right;color:var(--muted);font-size:12px}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.donut-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.donut-legend{font-size:13px;flex:1;min-width:150px}
+.donut-legend div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px}
+.topic{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow);border-top:3px solid var(--accent)}
+.topic-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.topic-id{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--accent)}
+.topic-n{font-size:12px;color:var(--muted);white-space:nowrap}
+.topic h3{font-size:15px;margin:4px 0 10px;line-height:1.4}
+.kw{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.kw span{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:2px 7px;font-size:11px;color:#3b4351;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.mini{display:flex;gap:14px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.mini b{color:var(--ink);font-variant-numeric:tabular-nums}
+.note{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:14px 18px;font-size:13px;margin-top:20px;color:#4b2c33}
+pre{background:#202633;color:#e9ecf2;border-radius:10px;padding:16px 18px;overflow:auto;font-size:12.5px;line-height:1.65}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+p code,td code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12px}
+.refs{font-size:12.5px;color:var(--muted);padding-left:1.4em}
+.refs li{margin-bottom:9px}
+footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
+.tip{position:fixed;pointer-events:none;background:#1e2430;color:#fff;padding:7px 10px;border-radius:6px;font-size:12px;opacity:0;transition:opacity .12s;z-index:50;white-space:nowrap}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.hero{padding:46px 0 36px}section{padding:38px 0}nav{gap:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="brand">Hamnet <span>×</span> BERTopic</div>
+  <nav>
+    <a href="#overview">概览</a>
+    <a href="#corpus">语料与方法</a>
+    <a href="#sentiment">主题 × 情感</a>
+    <a href="#topics">七个主题</a>
+    <a href="#helpfulness">有用性</a>
+    <a href="#noise">噪声诊断</a>
+    <a href="#reproduce">复现</a>
+    <a href="#refs">文献</a>
+  </nav>
+</div></header>
+
+<div class="wrap hero" id="overview">
+  <span class="eyebrow">Corpus Linguistics · Computational Text Analysis</span>
+  <h1>《哈姆奈特》IMDb 英文用户影评<br><em>主题建模与情感分析</em></h1>
+  <p class="sub">Topic Modeling and Sentiment Analysis of English IMDb Reviews of <em>Hamnet</em> (2025)</p>
+  <p class="lead">以赵婷执导影片 <em>Hamnet</em> 的 IMDb 英文用户影评为唯一语料，采用 Sentence-BERT + UMAP + HDBSCAN + c-TF-IDF 构建 BERTopic 主题模型，并以用户星级构造弱监督三分类情感标签，考察观众讨论的核心议题、情感取向与读者反馈之间的关系。</p>
+  <div class="pills">
+    <span class="pill">仅用户影评 · 不含媒体评论</span>
+    <span class="pill">不预设跨文化对比框架</span>
+    <span class="pill">APA 7th 文献核对</span>
+    <span class="pill">可复现单脚本 Pipeline</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>892</b><small>有效英文用户影评 / Reviews</small></div>
+    <div class="stat"><b>7</b><small>可用主题 / Usable topics (≥20)</small></div>
+    <div class="stat"><b>3</b><small>情感类别 / Sentiment classes</small></div>
+    <div class="stat"><b>7.47</b><small>平均星级 / Mean rating (/10)</small></div>
+    <div class="stat"><b>25.6%</b><small>−1 离群文档 / Outliers</small></div>
+  </div>
+</div>
+
+<section id="corpus"><div class="wrap">
+  <h2>语料与处理流程 <span class="en">Corpus &amp; Pipeline</span></h2>
+  <p class="sec-desc">原始抓取 934 条，经去重、剔除无星级记录与语言过滤后保留 892 条英文用户影评（2025-09-07 至 2026-12-23），累计赞成票 10,029、反对票 6,193。两阶段文本处理保证语义嵌入不丢失功能词，同时让主题词表示干净可读。</p>
+  <div class="flow">
+    <div class="step"><i>STEP 1</i><b>抓取与筛选</b><span>Apify <code>omkar-cloud/imdb-reviews-scraper</code>；仅用户影评、英文、有星级</span></div>
+    <div class="step"><i>STEP 2</i><b>轻度清洗</b><span>去 HTML / URL / emoji；不分词、不删停用词，保留否定与转折线索</span></div>
+    <div class="step"><i>STEP 3</i><b>文档嵌入</b><span><code>all-MiniLM-L6-v2</code> 384 维，缓存 <code>embeddings.npy</code></span></div>
+    <div class="step"><i>STEP 4</i><b>降维与聚类</b><span>UMAP (15, 5, 0.0, cosine) → HDBSCAN (min_cluster_size=10)</span></div>
+    <div class="step"><i>STEP 5</i><b>主题表示</b><span>专名保护 → 分词 → 337 停用词 → 1–2 gram → c-TF-IDF</span></div>
+    <div class="step"><i>STEP 6</i><b>情感与汇总</b><span>1–3 负 / 4–7 中 / 8–10 正；交叉表、噪声诊断、可视化</span></div>
+  </div>
+  <div class="note"><b>方法口径：</b>星级是文本情感的<strong>弱监督代理标签</strong>，并非人工金标准（Borgholt et al., 2015）；三分类在 Maas et al. (2011) 二分类阈值基础上保留中间分。<code>userdict.txt</code> 只在 c-TF-IDF 关键词阶段保护 <code>Jessie Buckley</code> 等专名与固定表达，不影响 Sentence-BERT 嵌入或文档聚类归属。</div>
+</div></section>
+
+<section id="sentiment"><div class="wrap">
+  <h2>主题 × 情感分布 <span class="en">Topic × Sentiment</span></h2>
+  <p class="sec-desc">横条为各主题内部的行百分比（合计 100%）。7 个主题中，正面比例最高的是「审美体验与情感共鸣」(94.2%) 与「丧子之痛与艺术升华」(91.3%)，负面最集中的是「节奏拖沓与叙事批评」(64.9%)。</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>各主题情感构成 <small>row percentage (%)</small></h3>
+      <div id="stacked"></div>
+      <div class="legend">
+        <span><i style="background:var(--neg)"></i>Negative (1–3)</span>
+        <span><i style="background:var(--neu)"></i>Neutral (4–7)</span>
+        <span><i style="background:var(--pos)"></i>Positive (8–10)</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>整体情感分布 <small>n = 892</small></h3>
+      <div class="donut-wrap">
+        <svg id="donut" width="170" height="170" viewBox="0 0 170 170" role="img" aria-label="整体情感分布环形图"></svg>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin:18px 0 0">总体呈明显正面倾向，符合影片在 IMDb 上的高评分特征；负面影评虽仅占 12.9%，却在「节奏与叙事批评」主题中高度聚集。</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="topics"><div class="wrap">
+  <h2>七个可用主题 <span class="en">Seven Interpretable Topics</span></h2>
+  <p class="sec-desc">主题由语义聚类自动形成，命名依据 TOP10 c-TF-IDF 关键词与代表评论人工核对；下划线词项由 <code>userdict.txt</code> 保护，避免 <code>Jessie Buckley</code>、<code>Paul Mescal</code> 等专名被拆散。</p>
+  <div class="topics" id="topicCards"></div>
+</div></section>
+
+<section id="helpfulness"><div class="wrap">
+  <h2>读者有用性反馈 <span class="en">Helpfulness &amp; Contestation</span></h2>
+  <p class="sec-desc"><code>helpfulness_ratio = (up + 1) / (up + down + 2)</code> 为 Beta(1,1) 先验下的平滑赞成比例，仅作平台内描述性辅助，不参与聚类与情感标注。按主题总票数聚合得到加权比率，并计算反对票占比，用以识别「评论量大但争议也多」的主题。</p>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead><tr>
+        <th>Topic</th><th>主题名称</th><th class="num">条数</th><th class="num">赞成票</th><th class="num">反对票</th>
+        <th class="num">加权有用性比率</th><th class="num">反对票占比 (%)</th>
+      </tr></thead>
+      <tbody id="helpBody"></tbody>
+    </table>
+    <div class="note"><b>关键观察：</b>Topic 2（审美体验与情感共鸣）情感上 94.2% 为正面，但反对票占比高达 65.8%、加权有用性仅 0.343；Topic 5（Agnes 与 William 关系）加权比率最高 (0.766)。可见「主题热度 / 情感倾向」与「读者认可度」并非同一维度。比率不含票数置信度，亦不等同于评论质量，跨平台不作直接换算。</div>
+  </div>
+</div></section>
+
+<section id="noise"><div class="wrap">
+  <h2>−1 噪声文档诊断 <span class="en">Noise Diagnostic</span></h2>
+  <p class="sec-desc"><code>topic = -1</code> 是 HDBSCAN 判定的低密度离群文档，不属于任何主题，并非程序错误。此处检验其是否在情感或篇幅上存在系统性偏差。</p>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead><tr><th>分组</th><th class="num">条数</th><th class="num">占比 (%)</th><th class="num">负面 (%)</th><th class="num">中性 (%)</th><th class="num">正面 (%)</th><th class="num">平均星级</th><th class="num">平均词数</th></tr></thead>
+      <tbody>
+        <tr><td>Topic −1 (noise)</td><td class="num">228</td><td class="num">25.6</td><td class="num">15.8</td><td class="num">23.2</td><td class="num">61.0</td><td class="num">7.17</td><td class="num">197.4</td></tr>
+        <tr><td>Assigned topics</td><td class="num">664</td><td class="num">74.4</td><td class="num">11.9</td><td class="num">23.6</td><td class="num">64.5</td><td class="num">7.57</td><td class="num">199.0</td></tr>
+        <tr><td>All reviews</td><td class="num">892</td><td class="num">100.0</td><td class="num">12.9</td><td class="num">23.5</td><td class="num">63.6</td><td class="num">7.47</td><td class="num">198.6</td></tr>
+      </tbody>
+    </table>
+    <div class="note">噪声组与已归类组的正面比例相差 3.5 个百分点、平均星级相差 0.40、平均词数几乎一致，未见系统性情感或篇幅偏差。保留 <code>−1</code> 而不强制归簇，是为了避免把低密度评论硬塞进不匹配的议题。</div>
+  </div>
+</div></section>
+
+<section id="reproduce"><div class="wrap">
+  <h2>复现与输出 <span class="en">Reproducibility</span></h2>
+  <p class="sec-desc">仓库仅含代码、词典、依赖与文档；原始 CSV、词向量与结果文件依 <code>.gitignore</code> 保留在本地，不随代码公开分发。完整说明见 <code>README.md</code>。</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>关键超参数 <small>Hyperparameters</small></h3>
+      <table>
+        <tbody>
+          <tr><td>Embedding</td><td><code>all-MiniLM-L6-v2</code> (384d)</td></tr>
+          <tr><td>UMAP</td><td><code>n_neighbors=15, n_components=5, min_dist=0.0, metric='cosine', random_state=42</code></td></tr>
+          <tr><td>HDBSCAN</td><td><code>min_cluster_size=10, cluster_selection_method='eom', prediction_data=True</code></td></tr>
+          <tr><td>Topic reduction</td><td><code>nr_topics=8</code> → 7 个可用主题</td></tr>
+          <tr><td>Vectorizer</td><td>337 停用词、<code>ngram_range=(1,2)</code>、<code>min_df=2</code></td></tr>
+          <tr><td>可用主题阈值</td><td><code>USABLE_MIN_DOCS=20</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>运行方式 <small>Python 3.8 / bertopic 0.16.4</small></h3>
+<pre><code>conda create -n bertopic_env python=3.8 -y
+conda activate bertopic_env
+pip install -r requirements.txt
+python hamnet_bertopic_pipeline.py</code></pre>
+      <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0">国内网络默认使用 <code>HF_ENDPOINT=https://hf-mirror.com</code>。若 <code>data/embeddings.npy</code> 与 <code>data/metadata.csv</code> 存在且与语料 id 对齐，会复用已有词向量。</p>
+      <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">结果输出至 <code>results/imdb/hamnet_results.xlsx</code>（6 张工作表）、<code>clustering_results.csv</code>、<code>images/</code> 及 <code>html/</code> 交互图。</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="refs"><div class="wrap">
+  <h2>参考文献 <span class="en">References (APA 7th)</span></h2>
+  <p class="sec-desc">以下条目按 APA 7th 格式列出；文中方法口径与阈值依据见 README.md。</p>
+  <ol class="refs">
+    <li>Borgholt, L., Simonsen, P., &amp; Hovy, D. (2015). The rating game: Sentiment rating reproducibility from text. In <em>Proceedings of the 2015 Conference on Empirical Methods in Natural Language Processing</em> (pp. 2527–2532). Association for Computational Linguistics. https://doi.org/10.18653/v1/D15-1301</li>
+    <li>Grootendorst, M. (2022). BERTopic: Neural topic modeling with a class-based TF-IDF procedure. arXiv. https://doi.org/10.48550/arXiv.2203.05794</li>
+    <li>Joyce, B., &amp; Deng, J. (2019). Sentiment analysis using Naive Bayes approach with weighted reviews — A case study. In <em>2019 IEEE Global Communications Conference (GLOBECOM)</em> (pp. 1–6). IEEE. https://doi.org/10.1109/GLOCOM38437.2019.9013588</li>
+    <li>Kim, M.-S., Lim, B.-Y., Shin, H.-S., &amp; Kwon, H.-Y. (2020). Historical credibility for movie reviews and its application to weakly supervised classification. arXiv. https://doi.org/10.48550/arXiv.2010.05025</li>
+    <li>Maas, A. L., Daly, R. E., Pham, P. T., Huang, D., Ng, A. Y., &amp; Potts, C. (2011). Learning word vectors for sentiment analysis. In <em>Proceedings of the 49th Annual Meeting of the Association for Computational Linguistics: Human Language Technologies</em> (pp. 142–150). Association for Computational Linguistics.</li>
+    <li>Pang, B., &amp; Lee, L. (2005). Seeing stars: Exploiting class relationships for sentiment categorization with respect to rating scales. In <em>Proceedings of the 43rd Annual Meeting of the Association for Computational Linguistics (ACL'05)</em> (pp. 115–124). Association for Computational Linguistics. https://doi.org/10.3115/1219840.1219855</li>
+    <li>Zhang, K., Cheng, Y., Liao, W.-K., &amp; Choudhary, A. (2011). Mining millions of reviews: A technique to rank products based on importance of reviews. In <em>Proceedings of the 13th International Conference on Electronic Commerce</em> (ICEC '11, Article 12, pp. 1–8). Association for Computing Machinery. https://doi.org/10.1145/2378104.2378116</li>
+  </ol>
+</div></section>
+
+<footer><div class="wrap">Hamnet × BERTopic · 892 IMDb English user reviews · Static showcase generated from <code>results/imdb/hamnet_results.xlsx</code></div></footer>
+<div class="tip" id="tip"></div>
+
+<script>
+const TOPICS = [
+  {id:0, name:"Overall Evaluation & Core Narrative", zh:"整体评价与核心叙事", n:341, neg:7.0, neu:27.0, pos:66.0,
+   kw:["hamnet","agnes","grief","emotional","story","hamlet","shakespeare","life","love","performance"], up:3047, down:1979, wr:0.606, ds:39.4},
+  {id:1, name:"Shakespearean Text & Hamlet Intertextuality", zh:"莎士比亚文本与《哈姆雷特》互文", n:103, neg:19.4, neu:34.0, pos:46.6,
+   kw:["hamlet","shakespeare","story","acting","time","life","good","know","play","grief"], up:1590, down:925, wr:0.632, ds:36.8},
+  {id:2, name:"Aesthetic Experience & Emotional Resonance", zh:"审美体验与情感共鸣", n:69, neg:1.4, neu:4.3, pos:94.2,
+   kw:["story","beautiful","acting","emotions","powerful","masterpiece","i've","experience","time","characters"], up:136, down:262, wr:0.343, ds:65.8},
+  {id:3, name:"Acting & Jessie Buckley's Performance", zh:"表演与 Jessie Buckley 的演绎", n:62, neg:9.7, neu:12.9, pos:77.4,
+   kw:["jessie_buckley","beautiful","great","incredible","performance","amazing","scene","best","story","paul_mescal"], up:958, down:510, wr:0.652, ds:34.7},
+  {id:4, name:"Pacing & Narrative Criticism", zh:"节奏拖沓与叙事批评", n:37, neg:64.9, neu:29.7, pos:5.4,
+   kw:["boring","bad","hours","time","plot","story","acting","slow","seen","end"], up:712, down:471, wr:0.602, ds:39.8},
+  {id:5, name:"Agnes & William: Character Relationship", zh:"Agnes 与 William 的人物关系", n:29, neg:13.8, neu:20.7, pos:65.5,
+   kw:["agnes","william","story","grief","scene","characters","book","character","acting","love"], up:539, down:164, wr:0.766, ds:23.3},
+  {id:6, name:"Grief, Death & Artistic Sublimation", zh:"丧子之痛与艺术升华", n:23, neg:0.0, neu:8.7, pos:91.3,
+   kw:["pain","grief","art","agnes","death","william","cinema","child","story","love"], up:84, down:88, wr:0.489, ds:51.2}
+];
+const tip = document.getElementById('tip');
+function showTip(e, text){ tip.textContent = text; tip.style.opacity = 1; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 34) + 'px'; }
+function hideTip(){ tip.style.opacity = 0; }
+
+// stacked bars
+const stacked = document.getElementById('stacked');
+TOPICS.forEach(t => {
+  const row = document.createElement('div'); row.className = 'bar-row';
+  row.innerHTML = `<div>Topic ${t.id}</div><div class="bar-track">
+    <div class="bar-seg neg" style="width:${t.neg}%">${t.neg >= 12 ? t.neg.toFixed(1) : ''}</div>
+    <div class="bar-seg neu" style="width:${t.neu}%">${t.neu >= 12 ? t.neu.toFixed(1) : ''}</div>
+    <div class="bar-seg pos" style="width:${t.pos}%">${t.pos.toFixed(1)}</div>
+  </div><div class="bar-num">n=${t.n}</div>`;
+  row.querySelectorAll('.bar-seg').forEach((seg, i) => {
+    seg.addEventListener('mousemove', e => showTip(e, `Topic ${t.id} · ${['Negative','Neutral','Positive'][i]}: ${[t.neg,t.neu,t.pos][i].toFixed(1)}%`));
+    seg.addEventListener('mouseleave', hideTip);
+    seg.title = `${t.name} · ${['Negative','Neutral','Positive'][i]} ${[t.neg,t.neu,t.pos][i].toFixed(1)}%`;
+  });
+  stacked.appendChild(row);
+});
+
+// donut
+const sentiment = [{k:'Positive', v:567, c:'#4b8b6b'}, {k:'Neutral', v:210, c:'#d6a354'}, {k:'Negative', v:115, c:'#c25d5d'}];
+const svg = document.getElementById('donut');
+let start = -Math.PI / 2;
+sentiment.forEach(s => {
+  const end = start + (s.v / 892) * Math.PI * 2;
+  const r = 62, cx = 85, cy = 85;
+  const x1 = cx + r*Math.cos(start), y1 = cy + r*Math.sin(start);
+  const x2 = cx + r*Math.cos(end),   y2 = cy + r*Math.sin(end);
+  const large = (end - start) > Math.PI ? 1 : 0;
+  const d = `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2}`;
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', s.c);
+  p.setAttribute('stroke-width', '24'); p.setAttribute('stroke-linecap', 'butt');
+  const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+  title.textContent = `${s.k}: ${s.v} (${(s.v/892*100).toFixed(1)}%)`;
+  p.appendChild(title); svg.appendChild(p);
+  start = end;
+});
+const centerText = document.createElementNS('http://www.w3.org/2000/svg','text');
+centerText.setAttribute('x','85'); centerText.setAttribute('y','82'); centerText.setAttribute('text-anchor','middle');
+centerText.setAttribute('font-size','22'); centerText.setAttribute('font-weight','700'); centerText.setAttribute('fill','#1e2430');
+centerText.textContent = '892'; svg.appendChild(centerText);
+const centerSub = document.createElementNS('http://www.w3.org/2000/svg','text');
+centerSub.setAttribute('x','85'); centerSub.setAttribute('y','100'); centerSub.setAttribute('text-anchor','middle');
+centerSub.setAttribute('font-size','11'); centerSub.setAttribute('fill','#5d6675');
+centerSub.textContent = 'reviews'; svg.appendChild(centerSub);
+document.getElementById('donutLegend').innerHTML = sentiment.map(s =>
+  `<div><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${s.c};margin-right:7px"></i>${s.k}</span><b>${s.v} · ${(s.v/892*100).toFixed(1)}%</b></div>`
+).join('');
+
+// topic cards
+document.getElementById('topicCards').innerHTML = TOPICS.map(t => `
+  <article class="topic">
+    <div class="topic-head"><span class="topic-id">TOPIC ${t.id}</span><span class="topic-n">${t.n} 条 · ${(t.n/892*100).toFixed(1)}%</span></div>
+    <h3>${t.zh}<br><span style="font-weight:400;font-size:12.5px;color:var(--muted)">${t.name}</span></h3>
+    <div class="kw">${t.kw.map(w => `<span>${w}</span>`).join('')}</div>
+    <div class="mini">
+      <span>正面 <b>${t.pos.toFixed(1)}%</b></span>
+      <span>负面 <b>${t.neg.toFixed(1)}%</b></span>
+      <span>加权有用性 <b>${t.wr.toFixed(3)}</b></span>
+      <span>反对票 <b>${t.ds.toFixed(1)}%</b></span>
+    </div>
+  </article>`).join('');
+
+// helpfulness table
+document.getElementById('helpBody').innerHTML = TOPICS.map(t => `
+  <tr><td><b>Topic ${t.id}</b></td><td>${t.zh}</td>
+  <td class="num">${t.n}</td><td class="num">${t.up.toLocaleString()}</td><td class="num">${t.down.toLocaleString()}</td>
+  <td class="num"><b>${t.wr.toFixed(3)}</b></td>
+  <td class="num" ${t.ds > 50 ? 'style="color:var(--neg);font-weight:700"' : ''}>${t.ds.toFixed(1)}</td></tr>`).join('');
+</script>
+</body>
+</html>

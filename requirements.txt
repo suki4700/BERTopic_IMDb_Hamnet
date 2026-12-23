@@ -1,0 +1,17 @@
+# 已在 Python 3.8.20 / bertopic 0.16.4 / sentence-transformers 3.2.1 下验证
+# 以下版本组合经过实测，避免 scipy/numba/pynndescent 的底层兼容问题
+pandas>=2.0,<3
+scipy==1.9.3
+scikit-learn>=1.2,<1.4
+numba==0.56.4
+llvmlite==0.39.1
+pynndescent==0.5.8
+umap-learn==0.5.3
+hdbscan>=0.8
+sentence-transformers>=2.7,<4
+bertopic>=0.16,<0.17
+matplotlib>=3.5
+openpyxl>=3.1
+langdetect>=1.0
+# 可选：仅在用脚本自动调用 Apify 抓取时才需要
+apify-client>=1.7
