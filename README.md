@@ -162,7 +162,7 @@ python hamnet_bertopic_pipeline.py
 
 ---
 
-## 八、参考文献 / References (APA 7th)
+## 八、参考文献 / References
 
 Borgholt, L., Simonsen, P., & Hovy, D. (2015). The rating game: Sentiment rating reproducibility from text. In *Proceedings of the 2015 Conference on Empirical Methods in Natural Language Processing* (pp. 2527–2532). Association for Computational Linguistics. https://doi.org/10.18653/v1/D15-1301
 
