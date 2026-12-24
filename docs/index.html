@@ -96,6 +96,7 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
     <a href="#topics">七个主题</a>
     <a href="#helpfulness">有用性</a>
     <a href="#noise">噪声诊断</a>
+    <a href="#consistency">一致性诊断</a>
     <a href="#reproduce">复现</a>
     <a href="#refs">文献</a>
   </nav>
@@ -108,8 +109,6 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
   <p class="lead">以赵婷执导影片 <em>Hamnet</em> 的 IMDb 英文用户影评为唯一语料，采用 Sentence-BERT + UMAP + HDBSCAN + c-TF-IDF 构建 BERTopic 主题模型，并以用户星级构造弱监督三分类情感标签，考察观众讨论的核心议题、情感取向与读者反馈之间的关系。</p>
   <div class="pills">
     <span class="pill">仅用户影评 · 不含媒体评论</span>
-    <span class="pill">不预设跨文化对比框架</span>
-    <span class="pill">APA 7th 文献核对</span>
     <span class="pill">可复现单脚本 Pipeline</span>
   </div>
   <div class="stats">
@@ -129,10 +128,10 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
     <div class="step"><i>STEP 2</i><b>轻度清洗</b><span>去 HTML / URL / emoji；不分词、不删停用词，保留否定与转折线索</span></div>
     <div class="step"><i>STEP 3</i><b>文档嵌入</b><span><code>all-MiniLM-L6-v2</code> 384 维，缓存 <code>embeddings.npy</code></span></div>
     <div class="step"><i>STEP 4</i><b>降维与聚类</b><span>UMAP (15, 5, 0.0, cosine) → HDBSCAN (min_cluster_size=10)</span></div>
-    <div class="step"><i>STEP 5</i><b>主题表示</b><span>专名保护 → 分词 → 337 停用词 → 1–2 gram → c-TF-IDF</span></div>
+    <div class="step"><i>STEP 5</i><b>主题表示</b><span>专名保护 → 分词 → 337 停用词（含 stopwords.txt）→ 1–2 gram → c-TF-IDF</span></div>
     <div class="step"><i>STEP 6</i><b>情感与汇总</b><span>1–3 负 / 4–7 中 / 8–10 正；交叉表、噪声诊断、可视化</span></div>
   </div>
-  <div class="note"><b>方法口径：</b>星级是文本情感的<strong>弱监督代理标签</strong>，并非人工金标准（Borgholt et al., 2015）；三分类在 Maas et al. (2011) 二分类阈值基础上保留中间分。<code>userdict.txt</code> 只在 c-TF-IDF 关键词阶段保护 <code>Jessie Buckley</code> 等专名与固定表达，不影响 Sentence-BERT 嵌入或文档聚类归属。</div>
+  <div class="note"><b>方法口径：</b>星级是文本情感的<strong>弱监督代理标签</strong>，并非人工金标准（Borgholt et al., 2015）；三分类在 Maas et al. (2011) 二分类阈值基础上保留中间分。<code>userdict.txt</code> 只在 c-TF-IDF 关键词阶段保护 <code>Jessie Buckley</code> 等专名与固定表达，<code>stopwords.txt</code> 独立维护 23 个影评领域停用词（与 sklearn 314 词合计 337 个），二者均不影响 Sentence-BERT 嵌入或文档聚类归属；脚本逐段附中英双语注释，便于核对每个库与参数的用途。</div>
 </div></section>
 
 <section id="sentiment"><div class="wrap">
@@ -167,7 +166,7 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
 
 <section id="helpfulness"><div class="wrap">
   <h2>读者有用性反馈 <span class="en">Helpfulness &amp; Contestation</span></h2>
-  <p class="sec-desc"><code>helpfulness_ratio = (up + 1) / (up + down + 2)</code> 为 Beta(1,1) 先验下的平滑赞成比例，仅作平台内描述性辅助，不参与聚类与情感标注。按主题总票数聚合得到加权比率，并计算反对票占比，用以识别「评论量大但争议也多」的主题。</p>
+  <p class="sec-desc"><code>helpfulness_ratio = (up + 1) / (up + down + 2)</code> 为 Beta(1,1) 先验下的 add-one 平滑赞成比例（Laplace 继承法则，Wilson, 1927, p. 210），仅作平台内描述性辅助，不参与聚类与情感标注。平滑只缓解零票极端值，无法消除小样本偏差，因此代表评论排序改用 <strong>95% Wilson 置信区间下界</strong>（z = 1.96；Wilson, 1927, pp. 209–210）并要求总票数 ≥ 5：票数越少下界压得越低，避免「1 赞 0 踩」靠零踩挤进前列。关于低票评论有用性校准的迭代贝叶斯思路见 Guo et al. (2021)（仅核实书目与出版商摘要，未获开放全文，不作逐字引用）。</p>
   <div class="card" style="overflow-x:auto">
     <table>
       <thead><tr>
@@ -176,7 +175,7 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
       </tr></thead>
       <tbody id="helpBody"></tbody>
     </table>
-    <div class="note"><b>关键观察：</b>Topic 2（审美体验与情感共鸣）情感上 94.2% 为正面，但反对票占比高达 65.8%、加权有用性仅 0.343；Topic 5（Agnes 与 William 关系）加权比率最高 (0.766)。可见「主题热度 / 情感倾向」与「读者认可度」并非同一维度。比率不含票数置信度，亦不等同于评论质量，跨平台不作直接换算。</div>
+    <div class="note"><b>关键观察：</b>Topic 2（审美体验与情感共鸣）情感上 94.2% 为正面，但反对票占比高达 65.8%、加权有用性仅 0.343；Topic 5（Agnes 与 William 关系）加权比率最高 (0.766)。可见「主题热度 / 情感倾向」与「读者认可度」并非同一维度。Excel 的 <code>Topic_Helpfulness</code> 表另附按主题总票数计算的 <code>Wilson_Lower_Bound</code>；比率不等同于评论质量，跨平台不作直接换算。</div>
   </div>
 </div></section>
 
@@ -196,9 +195,27 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
   </div>
 </div></section>
 
+<section id="consistency"><div class="wrap">
+  <h2>星级—文本情感一致性诊断 <span class="en">Star vs. Text Sentiment</span></h2>
+  <p class="sec-desc">星级衡量的是观众对影片的「整体评价」，文本则常同时包含对表演、节奏、摄影等维度的局部判断，二者并不必然一致（Borgholt et al., 2015）。此处用规则型情感工具 VADER（Hutto &amp; Gilbert, 2014, pp. 216, 224；<code>compound</code> 按 ±0.05 分档）对全文独立打分，作为星级弱监督标签的稳健性检验，不改动主结果。</p>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead><tr><th>星级分组</th><th class="num">条数</th><th class="num">VADER 负面 (%)</th><th class="num">VADER 中性 (%)</th><th class="num">VADER 正面 (%)</th><th class="num">一致率 (%)</th><th class="num">冲突率 (%)</th></tr></thead>
+      <tbody>
+        <tr><td>Negative (1–3)</td><td class="num">115</td><td class="num">51.3</td><td class="num">0.0</td><td class="num">48.7</td><td class="num">51.3</td><td class="num">48.7</td></tr>
+        <tr><td>Neutral (4–7)</td><td class="num">210</td><td class="num">25.2</td><td class="num">0.0</td><td class="num">74.8</td><td class="num">0.0</td><td class="num">100.0</td></tr>
+        <tr><td>Positive (8–10)</td><td class="num">567</td><td class="num">16.9</td><td class="num">0.5</td><td class="num">82.5</td><td class="num">82.5</td><td class="num">17.5</td></tr>
+        <tr style="background:#f4f1ea"><td><b>Positive &amp; Negative stars</b></td><td class="num"><b>682</b></td><td class="num">22.7</td><td class="num">0.4</td><td class="num">76.8</td><td class="num"><b>77.3</b></td><td class="num"><b>22.7</b></td></tr>
+        <tr><td>All reviews</td><td class="num">892</td><td class="num">23.3</td><td class="num">0.3</td><td class="num">76.3</td><td class="num">59.1</td><td class="num">40.9</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><b>如何解读：</b>在明确两极的样本（1–3 星与 8–10 星，共 682 条）上，一致率为 <b>77.3%</b>；正面星与 VADER 的一致率 82.5%，负面星 51.3%。VADER 面向社交媒体短文本，本语料约 200 词的影评评价性词汇密集，<code>compound</code> 极少落在 ±0.05 之间（全体 Neutral 仅 0.3%），因此「4–7 星」天然难以与 VADER 对齐，全体一致率 59.1% 应视为保守下界，而非人工标注金标准。典型冲突样例见 Excel 的 <code>Conflict_Examples</code> 工作表。</div>
+  </div>
+</div></section>
+
 <section id="reproduce"><div class="wrap">
   <h2>复现与输出 <span class="en">Reproducibility</span></h2>
-  <p class="sec-desc">仓库仅含代码、词典、依赖与文档；原始 CSV、词向量与结果文件依 <code>.gitignore</code> 保留在本地，不随代码公开分发。完整说明见 <code>README.md</code>。</p>
+  <p class="sec-desc">仓库仅含代码、<code>userdict.txt</code> 与 <code>stopwords.txt</code> 两个词典、依赖与文档；原始 CSV、词向量与结果文件依 <code>.gitignore</code> 保留在本地，不随代码公开分发。完整说明见 <code>README.md</code>。</p>
   <div class="grid2">
     <div class="card">
       <h3>关键超参数 <small>Hyperparameters</small></h3>
@@ -208,7 +225,7 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
           <tr><td>UMAP</td><td><code>n_neighbors=15, n_components=5, min_dist=0.0, metric='cosine', random_state=42</code></td></tr>
           <tr><td>HDBSCAN</td><td><code>min_cluster_size=10, cluster_selection_method='eom', prediction_data=True</code></td></tr>
           <tr><td>Topic reduction</td><td><code>nr_topics=8</code> → 7 个可用主题</td></tr>
-          <tr><td>Vectorizer</td><td>337 停用词、<code>ngram_range=(1,2)</code>、<code>min_df=2</code></td></tr>
+          <tr><td>Vectorizer</td><td>337 停用词（sklearn 314 + <code>stopwords.txt</code> 23）、<code>ngram_range=(1,2)</code>、<code>min_df=2</code></td></tr>
           <tr><td>可用主题阈值</td><td><code>USABLE_MIN_DOCS=20</code></td></tr>
         </tbody>
       </table>
@@ -220,7 +237,7 @@ conda activate bertopic_env
 pip install -r requirements.txt
 python hamnet_bertopic_pipeline.py</code></pre>
       <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0">国内网络默认使用 <code>HF_ENDPOINT=https://hf-mirror.com</code>。若 <code>data/embeddings.npy</code> 与 <code>data/metadata.csv</code> 存在且与语料 id 对齐，会复用已有词向量。</p>
-      <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">结果输出至 <code>results/imdb/hamnet_results.xlsx</code>（6 张工作表）、<code>clustering_results.csv</code>、<code>images/</code> 及 <code>html/</code> 交互图。</p>
+      <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">结果输出至 <code>results/imdb/hamnet_results.xlsx</code>（8 张工作表，含 <code>Sentiment_Consistency</code> 与 <code>Conflict_Examples</code>）、<code>clustering_results.csv</code>、<code>images/</code> 及 <code>html/</code> 交互图。</p>
     </div>
   </div>
 </div></section>
@@ -231,10 +248,13 @@ python hamnet_bertopic_pipeline.py</code></pre>
   <ol class="refs">
     <li>Borgholt, L., Simonsen, P., &amp; Hovy, D. (2015). The rating game: Sentiment rating reproducibility from text. In <em>Proceedings of the 2015 Conference on Empirical Methods in Natural Language Processing</em> (pp. 2527–2532). Association for Computational Linguistics. https://doi.org/10.18653/v1/D15-1301</li>
     <li>Grootendorst, M. (2022). BERTopic: Neural topic modeling with a class-based TF-IDF procedure. arXiv. https://doi.org/10.48550/arXiv.2203.05794</li>
+    <li>Guo, X., Chen, G., Wang, C., Wei, Q., &amp; Zhang, Z. (2021). Calibration of voting-based helpfulness measurement for online reviews: An iterative Bayesian probability approach. <em>INFORMS Journal on Computing, 33</em>(1), 246–261. https://doi.org/10.1287/ijoc.2019.0951</li>
+    <li>Hutto, C. J., &amp; Gilbert, E. (2014). VADER: A parsimonious rule-based model for sentiment analysis of social media text. In <em>Proceedings of the 8th International Conference on Web and Social Media (ICWSM)</em> (Vol. 8, No. 1, pp. 216–225). AAAI. https://doi.org/10.1609/icwsm.v8i1.14550</li>
     <li>Joyce, B., &amp; Deng, J. (2019). Sentiment analysis using Naive Bayes approach with weighted reviews — A case study. In <em>2019 IEEE Global Communications Conference (GLOBECOM)</em> (pp. 1–6). IEEE. https://doi.org/10.1109/GLOCOM38437.2019.9013588</li>
     <li>Kim, M.-S., Lim, B.-Y., Shin, H.-S., &amp; Kwon, H.-Y. (2020). Historical credibility for movie reviews and its application to weakly supervised classification. arXiv. https://doi.org/10.48550/arXiv.2010.05025</li>
     <li>Maas, A. L., Daly, R. E., Pham, P. T., Huang, D., Ng, A. Y., &amp; Potts, C. (2011). Learning word vectors for sentiment analysis. In <em>Proceedings of the 49th Annual Meeting of the Association for Computational Linguistics: Human Language Technologies</em> (pp. 142–150). Association for Computational Linguistics.</li>
     <li>Pang, B., &amp; Lee, L. (2005). Seeing stars: Exploiting class relationships for sentiment categorization with respect to rating scales. In <em>Proceedings of the 43rd Annual Meeting of the Association for Computational Linguistics (ACL'05)</em> (pp. 115–124). Association for Computational Linguistics. https://doi.org/10.3115/1219840.1219855</li>
+    <li>Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. <em>Journal of the American Statistical Association, 22</em>(158), 209–212. https://doi.org/10.1080/01621459.1927.10502953</li>
     <li>Zhang, K., Cheng, Y., Liao, W.-K., &amp; Choudhary, A. (2011). Mining millions of reviews: A technique to rank products based on importance of reviews. In <em>Proceedings of the 13th International Conference on Electronic Commerce</em> (ICEC '11, Article 12, pp. 1–8). Association for Computing Machinery. https://doi.org/10.1145/2378104.2378116</li>
   </ol>
 </div></section>
