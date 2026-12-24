@@ -1,0 +1,29 @@
+# 影评领域停用词表 / Domain stop-word list (English movie reviews)
+# 仅用于聚类之后的 c-TF-IDF 主题词表示阶段，不作用于 Sentence-BERT 嵌入输入。
+# 与 sklearn 内置英文停用词 (ENGLISH_STOP_WORDS, 314 个) 合并后共 337 个。
+# 空行与以 # 开头的行会被忽略；每行一个词项，全部小写。
+# Purpose: remove review-generic high-frequency words that would otherwise occupy
+#          the TOP10 c-TF-IDF keywords of every topic. Not applied to embeddings.
+film
+films
+movie
+movies
+watch
+watched
+watching
+review
+reviews
+just
+like
+really
+very
+feel
+feels
+felt
+it's
+one
+get
+got
+make
+makes
+made
