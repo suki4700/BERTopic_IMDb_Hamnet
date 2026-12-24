@@ -8,7 +8,7 @@
 
 ## 一、项目简介 / Overview
 
-本项目以《哈姆奈特》在 IMDb 上的英文用户影评为语料，使用 **BERTopic** 完成主题建模，并结合用户星级构造弱监督三分类情感标签，考察观众围绕影片的核心议题、情感取向及其相互关系。项目只使用**用户影评**，不纳入媒体/影评人评论，也不预设跨文化对比框架，以保证语料来源单一、口径一致、结论可追溯。
+本项目以《哈姆奈特》在 IMDb 上的英文用户影评为语料，使用 **BERTopic** 完成主题建模，并结合用户星级构造弱监督三分类情感标签，考察观众围绕影片的核心议题、情感取向及其相互关系。项目只使用**用户影评**，不纳入媒体/影评人评论，也不预设框架，以保证语料来源单一、口径一致、结论可追溯。
 
 This project models the topics of English IMDb user reviews of *Hamnet* with **BERTopic** and derives weakly supervised three-class sentiment labels from user star ratings. The corpus consists exclusively of **user reviews** (no press or critic reviews) and makes no predefined cross-cultural comparison, so that the sample, labeling scheme, and interpretations remain internally consistent.
 
