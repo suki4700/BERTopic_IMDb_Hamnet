@@ -50,13 +50,15 @@ This project models the topics of English IMDb user reviews of *Hamnet* with **B
 
 ### 2.3 辅助指标 / Auxiliary metric
 
-`helpfulness_ratio = (up + 1) / (up + down + 2)` 为 Beta(1,1) 先验下的 add-one 平滑赞成比例（即 Laplace 继承法则，Wilson, 1927, p. 210），零投票时为 0.5。该指标仅用于描述统计，**不参与主题聚类与情感标注**。平滑只缓解零票与极端值，不能消除小样本偏差（1 赞 0 踩与 500 赞 250 踩同为 0.667），因此代表评论排序另采用 **Wilson 置信区间下界（95%，z = 1.96；Wilson, 1927, pp. 209–210）** 并要求总票数 ≥ 5：票数越少下界压得越低，从而抑制低票评论靠「零踩」挤进前列。关于低票评论有用性校准的迭代贝叶斯思路，可参见 Guo et al. (2021)（仅核实书目与出版商摘要，未获开放全文，不作逐字引用）。
+`helpfulness_ratio = (up + 1) / (up + down + 2)` 为 Beta(1,1) 先验下的 add-one 平滑赞成比例（即 Laplace 继承法则，Wilson, 1927, p. 210），零投票时为 0.5。该指标仅用于描述统计，**不参与主题聚类与情感标注**。平滑只缓解零票与极端值，不能消除小样本偏差（1 赞 0 踩与 500 赞 250 踩同为 0.667），因此代表评论排序另采用 **Wilson 置信区间下界（95%，z = 1.96；Wilson, 1927, pp. 209–210）** 并要求总票数 ≥ 5：票数越少下界压得越低，从而抑制低票评论靠「零踩」挤进前列。关于低票评论有用性校准，Guo et al. (2021, pp. 247–248, 250, 256, 260) 指出投票不足（undervoting）会使单纯赞成比例在小票数下产生偏差（其 Amazon 数据中 91.7% 的评论票数不超过 10，72.8% 的投票集中在 8.3% 的高票评论），并提出 Beta 先验下的迭代贝叶斯概率（IBP）校准与预测方法；本项目仅作主题级描述统计，不训练有用性预测模型，故采用 Wilson 下限作轻量纠偏。
 
 `Topic_Helpfulness` 工作表按主题给出 `Weighted_Helpfulness_Ratio`、`Wilson_Lower_Bound` 与 `Downvote_Share (%)`，用于识别评论量大但反对票也多的主题。若换用只提供单侧点赞/浏览/评论数的平台，脚本自动跳过比率与 Wilson 下界，代表评论改按 `topic_probability` 排序，避免生成伪比率。
 
 ### 2.4 星级—文本情感一致性诊断 / Robustness check
 
-星级是整体评价的弱监督代理标签，与文本局部情感并不完全等同（Borgholt et al., 2015）。脚本另以规则型情感工具 **VADER**（Hutto & Gilbert, 2014, pp. 216, 224；`compound` 按 ±0.05 分档）对影评文本独立打分，输出 `Sentiment_Consistency`（各星级组的 VADER 情感分布、一致率与冲突比例）和 `Conflict_Examples`（高星但文本负面、低星但文本正面各 5 条）。该诊断**不改动 `sentiment` 列，不参与主题建模与主题×情感交叉表**，仅作为代理标签效度的稳健性检验。需注意 VADER 面向社交媒体短文本，在约 200 词的长影评上极少给出 Neutral 档，因此「4–7 星」与 VADER 天然难以对齐，宜重点参考「Positive & Negative stars」两极子集的一致率。
+星级是整体评价的弱监督代理标签，与文本局部情感并不完全等同（Borgholt et al., 2015）。本版另以规则型情感工具 **VADER**（Hutto & Gilbert, 2014, pp. 216, 224；`compound` 按 ±0.05 分档）对影评文本独立打分，输出 `Sentiment_Consistency`（各星级组的 VADER 情感分布、一致率与冲突比例）和 `Conflict_Examples`（高星但文本负面、低星但文本正面各 5 条）。该诊断**不改动 `sentiment` 列，不参与主题建模与主题×情感交叉表**。
+
+结果显示 VADER 在本语料上**效果不理想且解释成本较高**：两极子集（682 条）一致率 77.3%，但 Negative (1–3 星) 仅 51.3%（冲突 48.7%）、Neutral (4–7 星) 0%、全体 59.1%。主要原因有三：① 词典把 `grief / devastating / heartbreaking / tragic / death` 等悲剧题材词判负，而观众给 8–10 星恰因「被打动」，冲突样例 `compound` 多在 −0.996～−0.999；② 1–3 星差评常含局部表扬或反讽（如 `Good grief`、`Ridiculously overrated but watchable`），被判为正（`compound` 达 +0.973～+0.996）；③ VADER 面向社交媒体短文本，在约 200 词的长影评上极少给出 Neutral 档（全体仅 0.3%），实际退化为正负二分类，4–7 星组必然难以对齐。冲突样例的 `compound` 多为极端值，调整 ±0.05 阈值无法改善。因此本版**仅将其作为代理标签边界的初步说明，不据此修改星级分箱或主模型参数**；后续计划改用分层人工标注作为正式效度检验（见第七节）。
 
 ---
 
@@ -164,10 +166,11 @@ python hamnet_bertopic_pipeline.py
 
 ## 七、方法局限 / Limitations
 
-- 星级是文本情感的**弱监督代理标签**，并不等同于人工标注的情感（Borgholt et al., 2015）；三分类阈值是在 Maas et al. (2011) 二分类阈值基础上的扩展，中间分保留为 Neutral。脚本通过 `Sentiment_Consistency` 与 `Conflict_Examples` 报告星级与 VADER 文本情感的一致率及冲突样例，作为该代理标签的稳健性诊断。
+- 星级是文本情感的**弱监督代理标签**，并不等同于人工标注的情感（Borgholt et al., 2015）；三分类阈值是在 Maas et al. (2011) 二分类阈值基础上的扩展，中间分保留为 Neutral。本版 VADER 诊断（`Sentiment_Consistency`、`Conflict_Examples`）因题材词汇、反讽与长短评语域差异而效果不理想（详见 §2.4），不据此调参，留待人工标注检验。
 - `topic = -1` 保留而不强制归簇，代价是 25.6% 文档未进入主题表；已通过 `Noise_Diagnostic` 检验其无系统性偏差。
 - 主题数的收敛（`nr_topics=8`）与随机种子（`random_state=42`）属于可调节项，调整后需同时报告新参数与新结果。
 - 语料仅覆盖 IMDb 英文用户影评，不推断其他平台或其他语言观众的态度。
+- **后续工作（人工标注效度检验）**：已按星级三档均衡分层（Negative 33 / Neutral 33 / Positive 34）抽取 100 条盲判样本，保存于 `manual_annotation_100.xlsx` 的 `Blind_100`（不含星级/主题/VADER，供独立判读）与 `Key_100`（揭晓答案）两张工作表。待人工标注完成后，计算按总体权重加权的一致率与 Cohen's κ，并据此决定是否移除 VADER 相关函数与工作表；若后续加入其他平台语料，将同步重评情感标签口径与主题结构。
 
 ---
 
