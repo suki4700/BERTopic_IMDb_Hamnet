@@ -83,7 +83,23 @@ p code,td code{background:var(--bg);border:1px solid var(--line);border-radius:4
 .refs li{margin-bottom:9px}
 footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
 .tip{position:fixed;pointer-events:none;background:#1e2430;color:#fff;padding:7px 10px;border-radius:6px;font-size:12px;opacity:0;transition:opacity .12s;z-index:50;white-space:nowrap}
-@media(max-width:760px){.grid2{grid-template-columns:1fr}.hero{padding:46px 0 36px}section{padding:38px 0}nav{gap:12px}}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px;box-shadow:var(--shadow)}
+.chart-card.full{grid-column:1/-1}
+.chart-card h3{margin:0 0 4px;font-size:15px}
+.chart-card .chart-sub{color:var(--muted);font-size:12px;margin:0 0 16px}
+.chart-card svg{display:block;width:100%;height:auto;overflow:visible}
+.kw-panels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kw-panel{background:#faf9f6;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kw-panel h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--ink)}
+.kw-bar{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;font-size:11px;margin:4px 0}
+.kw-track{height:12px;background:#e7edf2;border-radius:3px;overflow:hidden}
+.kw-fill{height:100%;background:#3d7ea8;border-radius:3px}
+.kw-val{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.heat-legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-top:12px}
+.heat-ramp{width:160px;height:10px;border-radius:3px;background:linear-gradient(90deg,#ffffcc,#a1dab4,#41b6c4,#2c7fb8,#253494)}
+.square-chart{max-width:620px;margin:0 auto}
+@media(max-width:760px){.grid2,.chart-grid,.kw-panels{grid-template-columns:1fr}.chart-card.full{grid-column:auto}.hero{padding:46px 0 36px}section{padding:38px 0}nav{gap:12px}}
 </style>
 </head>
 <body>
@@ -94,6 +110,7 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
     <a href="#corpus">语料与方法</a>
     <a href="#sentiment">主题 × 情感</a>
     <a href="#topics">七个主题</a>
+    <a href="#charts">专题可视化</a>
     <a href="#helpfulness">有用性</a>
     <a href="#noise">噪声诊断</a>
     <a href="#consistency">一致性诊断</a>
@@ -160,13 +177,46 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
 
 <section id="topics"><div class="wrap">
   <h2>七个可用主题 <span class="en">Seven Interpretable Topics</span></h2>
-  <p class="sec-desc">主题由语义聚类自动形成，命名依据 TOP10 c-TF-IDF 关键词与代表评论人工核对；下划线词项由 <code>userdict.txt</code> 保护，避免 <code>Jessie Buckley</code>、<code>Paul Mescal</code> 等专名被拆散。</p>
+  <p class="sec-desc">主题由语义聚类自动形成，主题标签依据各主题 TOP10 c-TF-IDF 关键词与代表评论概括拟定，仅作解释性展示，不参与聚类或情感统计；下划线词项由 <code>userdict.txt</code> 保护，避免 <code>Jessie Buckley</code>、<code>Paul Mescal</code> 等专名被拆散。</p>
   <div class="topics" id="topicCards"></div>
+</div></section>
+
+<section id="charts"><div class="wrap">
+  <h2>专题可视化 <span class="en">Topic Diagnostics &amp; Visualizations</span></h2>
+  <p class="sec-desc">以下四图对应脚本输出的 <code>topic_sizes.png</code>、<code>topic_keywords_barchart.png</code>、<code>topic_hierarchy.html</code> 与 <code>topic_sentiment_heatmap.png</code>，以自包含矢量图重绘，数值取自同一批建模结果，离线与 GitHub Pages 均可直接查看。</p>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>各主题文档数 <small>Topic Sizes (incl. −1 Noise)</small></h3>
+      <p class="chart-sub">HDBSCAN 保留 −1 离群文档，不强制归簇；灰色柱为 228 条未归类影评。</p>
+      <svg id="sizeChart" viewBox="0 0 520 270" role="img" aria-label="各主题文档数柱状图"></svg>
+    </div>
+    <div class="chart-card">
+      <h3>主题 × 情感热力图 <small>Topic × Sentiment Heatmap (%)</small></h3>
+      <p class="chart-sub">行百分比，每主题合计 100%；颜色越深表示该情感档位占比越高（YlGnBu 色阶）。</p>
+      <svg id="heatChart" viewBox="0 0 520 270" role="img" aria-label="主题与情感交叉热力图"></svg>
+      <div class="heat-legend"><span>0%</span><div class="heat-ramp"></div><span>100%</span></div>
+    </div>
+    <div class="chart-card full">
+      <h3>TOP5 c-TF-IDF 关键词 <small>Keywords Barchart by Topic</small></h3>
+      <p class="chart-sub">每个主题按 c-TF-IDF 贡献度取前 5 个词项；数值为归一化得分，下划线表示 <code>userdict.txt</code> 保护的专名或固定表达。</p>
+      <div class="kw-panels" id="kwPanels"></div>
+    </div>
+    <div class="chart-card full">
+      <h3>主题层次树 <small>Topic Hierarchy</small></h3>
+      <p class="chart-sub">基于主题 c-TF-IDF 向量的层次聚类；横向距离表示簇间合并距离，叶节点标注主题编号与名称，悬停可见该主题的代表词串。</p>
+      <svg id="hierChart" viewBox="0 0 1000 360" role="img" aria-label="主题层次聚类树状图"></svg>
+    </div>
+    <div class="chart-card full">
+      <h3>主题距离图 <small>Intertopic Distance Map</small></h3>
+      <p class="chart-sub">按原始 650×650 正方形画布与十字分割线（D1–D4 四象限）复现；气泡面积与主题文档数成正比，位置接近表示语义相近。坐标为相对距离，无实际单位。</p>
+      <div class="square-chart"><svg id="mapChart" viewBox="0 0 600 600" role="img" aria-label="主题距离四象限气泡图"></svg></div>
+    </div>
+  </div>
 </div></section>
 
 <section id="helpfulness"><div class="wrap">
   <h2>读者有用性反馈 <span class="en">Helpfulness &amp; Contestation</span></h2>
-  <p class="sec-desc"><code>helpfulness_ratio = (up + 1) / (up + down + 2)</code> 为 Beta(1,1) 先验下的 add-one 平滑赞成比例（Laplace 继承法则，Wilson, 1927, p. 210），仅作平台内描述性辅助，不参与聚类与情感标注。平滑只缓解零票极端值，无法消除小样本偏差，因此代表评论排序改用 <strong>95% Wilson 置信区间下界</strong>（z = 1.96；Wilson, 1927, pp. 209–210）并要求总票数 ≥ 5：票数越少下界压得越低，避免「1 赞 0 踩」靠零踩挤进前列。关于低票评论有用性校准的迭代贝叶斯思路见 Guo et al. (2021)（仅核实书目与出版商摘要，未获开放全文，不作逐字引用）。</p>
+  <p class="sec-desc"><code>helpfulness_ratio = (up + 1) / (up + down + 2)</code> 为 Beta(1,1) 先验下的 add-one 平滑赞成比例（Laplace 继承法则，Wilson, 1927, p. 210），仅作平台内描述性辅助，不参与聚类与情感标注。平滑只缓解零票极端值，无法消除小样本偏差，因此代表评论排序改用 <strong>95% Wilson 置信区间下界</strong>（z = 1.96；Wilson, 1927, pp. 209–210）并要求总票数 ≥ 5：票数越少下界压得越低，避免「1 赞 0 踩」靠零踩挤进前列。关于低票评论有用性校准，Guo et al. (2021, pp. 247–248, 250, 256, 260) 指出投票不足（undervoting）会使单纯赞成比例在小票数下产生偏差（其 Amazon 数据中 91.7% 的评论票数不超过 10，72.8% 的投票集中在 8.3% 的高票评论），并提出 Beta 先验下的迭代贝叶斯概率（IBP）校准方法；本项目仅作主题级描述统计，不训练预测模型，故采用 Wilson 下限作轻量纠偏。</p>
   <div class="card" style="overflow-x:auto">
     <table>
       <thead><tr>
@@ -197,7 +247,7 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
 
 <section id="consistency"><div class="wrap">
   <h2>星级—文本情感一致性诊断 <span class="en">Star vs. Text Sentiment</span></h2>
-  <p class="sec-desc">星级衡量的是观众对影片的「整体评价」，文本则常同时包含对表演、节奏、摄影等维度的局部判断，二者并不必然一致（Borgholt et al., 2015）。此处用规则型情感工具 VADER（Hutto &amp; Gilbert, 2014, pp. 216, 224；<code>compound</code> 按 ±0.05 分档）对全文独立打分，作为星级弱监督标签的稳健性检验，不改动主结果。</p>
+  <p class="sec-desc">星级衡量的是观众对影片的「整体评价」，文本则常同时包含对表演、节奏、摄影等维度的局部判断，二者并不必然一致（Borgholt et al., 2015）。本版以规则型情感工具 VADER（Hutto &amp; Gilbert, 2014, pp. 216, 224；<code>compound</code> 按 ±0.05 分档）对全文独立打分做初步诊断，不改动主结果；结果显示该方法在本语料上效果不理想，后续计划改用人工标注。</p>
   <div class="card" style="overflow-x:auto">
     <table>
       <thead><tr><th>星级分组</th><th class="num">条数</th><th class="num">VADER 负面 (%)</th><th class="num">VADER 中性 (%)</th><th class="num">VADER 正面 (%)</th><th class="num">一致率 (%)</th><th class="num">冲突率 (%)</th></tr></thead>
@@ -209,7 +259,8 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
         <tr><td>All reviews</td><td class="num">892</td><td class="num">23.3</td><td class="num">0.3</td><td class="num">76.3</td><td class="num">59.1</td><td class="num">40.9</td></tr>
       </tbody>
     </table>
-    <div class="note"><b>如何解读：</b>在明确两极的样本（1–3 星与 8–10 星，共 682 条）上，一致率为 <b>77.3%</b>；正面星与 VADER 的一致率 82.5%，负面星 51.3%。VADER 面向社交媒体短文本，本语料约 200 词的影评评价性词汇密集，<code>compound</code> 极少落在 ±0.05 之间（全体 Neutral 仅 0.3%），因此「4–7 星」天然难以与 VADER 对齐，全体一致率 59.1% 应视为保守下界，而非人工标注金标准。典型冲突样例见 Excel 的 <code>Conflict_Examples</code> 工作表。</div>
+    <div class="note"><b>效果不理想及原因：</b>两极子集（682 条）一致率为 <b>77.3%</b>，但 Negative (1–3 星) 仅 51.3%（冲突 48.7%）、Neutral (4–7 星) 0%、全体 59.1%。主要原因有三：① VADER 词典把 <code>grief / devastating / heartbreaking / tragic / death</code> 等悲剧题材词判负，而观众给 8–10 星恰因「被打动」，冲突样例 <code>compound</code> 多在 −0.996～−0.999；② 1–3 星差评常含局部表扬或反讽（如 <code>Good grief</code>、<code>Ridiculously overrated but watchable</code>），被判为正（<code>compound</code> 达 +0.973～+0.996）；③ VADER 面向社交媒体短文本，在约 200 词的长影评上极少给出 Neutral 档（全体仅 0.3%），实际退化为正负二分类，4–7 星组必然难以对齐。冲突样例的 <code>compound</code> 多为极端值，调整 ±0.05 阈值无法改善。因此本版仅将其作为代理标签边界的初步说明，<b>不据此修改星级分箱或主模型参数</b>，典型冲突样例见 Excel 的 <code>Conflict_Examples</code> 工作表。</div>
+    <div class="note"><b>后续计划 / Future work：</b>已按星级三档均衡分层（Negative 33 / Neutral 33 / Positive 34）抽取 100 条盲判样本，保存于 <code>manual_annotation_100.xlsx</code> 的 <code>Blind_100</code>（不含星级、主题与 VADER，供独立判读）与 <code>Key_100</code>（揭晓答案）工作表。待人工标注完成后，计算按总体权重加权的一致率与 Cohen's κ，再决定是否移除 VADER 相关代码与工作表；若后续加入其他平台语料，将同步重评情感标签口径与主题结构。</div>
   </div>
 </div></section>
 
@@ -351,6 +402,172 @@ document.getElementById('helpBody').innerHTML = TOPICS.map(t => `
   <td class="num">${t.n}</td><td class="num">${t.up.toLocaleString()}</td><td class="num">${t.down.toLocaleString()}</td>
   <td class="num"><b>${t.wr.toFixed(3)}</b></td>
   <td class="num" ${t.ds > 50 ? 'style="color:var(--neg);font-weight:700"' : ''}>${t.ds.toFixed(1)}</td></tr>`).join('');
+
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  const n = document.createElementNS(NS, tag);
+  for(const k in attrs) n.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function bindTip(node, text){
+  node.addEventListener('mousemove', e => showTip(e, text));
+  node.addEventListener('mouseleave', hideTip);
+}
+
+// 1. Topic sizes (incl. -1 noise)
+const SIZES = TOPICS.map(t => ({id:t.id, n:t.n, label:'Topic '+t.id, zh:t.zh}))
+  .concat([{id:-1, n:228, label:'Topic −1', zh:'未归类噪声 (Noise)'}]);
+(function(){
+  const svg = document.getElementById('sizeChart');
+  const L=44, T=24, W=520-44-14, H=270-24-52, maxY=350, slot=W/SIZES.length;
+  [0,100,200,300].forEach(v => {
+    const y = T + H - v/maxY*H;
+    el('line',{x1:L,y1:y,x2:L+W,y2:y,stroke:'#ecebe5','stroke-width':1},svg);
+    const tx = el('text',{x:L-7,y:y+4,'text-anchor':'end','font-size':10,fill:'#5d6675'},svg);
+    tx.textContent = v;
+  });
+  el('line',{x1:L,y1:T+H,x2:L+W,y2:T+H,stroke:'#c9c7be','stroke-width':1},svg);
+  SIZES.forEach((s,i) => {
+    const bw=38, x=L+i*slot+(slot-bw)/2, h=s.n/maxY*H, y=T+H-h;
+    const r = el('rect',{x:x,y:y,width:bw,height:h,rx:2,fill:s.id===-1?'#9aa1ab':'#3d7ea8',cursor:'pointer'},svg);
+    bindTip(r, `${s.label} · ${s.zh}: ${s.n} 条 (${(s.n/892*100).toFixed(1)}%)`);
+    const vl = el('text',{x:x+bw/2,y:y-5,'text-anchor':'middle','font-size':10.5,'font-weight':600,fill:'#1e2430'},svg);
+    vl.textContent = s.n;
+    const xl = el('text',{x:x+bw/2,y:T+H+16,'text-anchor':'end','font-size':10,fill:'#5d6675',
+      transform:`rotate(-32 ${x+bw/2} ${T+H+16})`},svg);
+    xl.textContent = s.label;
+  });
+})();
+
+// 2. Topic x Sentiment heatmap (row percentage)
+(function(){
+  const svg = document.getElementById('heatChart');
+  const L=64, T=30, cw=(520-64-14)/3, ch=(270-30-42)/7;
+  const cols=['Negative','Neutral','Positive'];
+  const stops=[[0,[255,255,204]],[25,[161,218,180]],[50,[65,182,196]],[75,[44,127,184]],[100,[37,52,148]]];
+  function heatColor(v){
+    let a=stops[0], b=stops[stops.length-1];
+    for(let i=0;i<stops.length-1;i++){ if(v>=stops[i][0] && v<=stops[i+1][0]){ a=stops[i]; b=stops[i+1]; break; } }
+    const f=(v-a[0])/(b[0]-a[0]||1);
+    return 'rgb('+a[1].map((c,k)=>Math.round(c+(b[1][k]-c)*f)).join(',')+')';
+  }
+  cols.forEach((c,j) => {
+    const tx=el('text',{x:L+j*cw+cw/2,y:T-9,'text-anchor':'middle','font-size':11,fill:'#5d6675'},svg);
+    tx.textContent=c;
+  });
+  TOPICS.forEach((t,i) => {
+    const y=T+i*ch;
+    const rl=el('text',{x:L-8,y:y+ch/2+4,'text-anchor':'end','font-size':10.5,fill:'#5d6675'},svg);
+    rl.textContent='Topic '+t.id;
+    [t.neg,t.neu,t.pos].forEach((v,j) => {
+      const x=L+j*cw;
+      const r=el('rect',{x:x,y:y,width:cw-1.5,height:ch-1.5,fill:heatColor(v),rx:2,cursor:'pointer'},svg);
+      bindTip(r, `Topic ${t.id} · ${t.zh} · ${cols[j]}: ${v.toFixed(1)}% (约 ${Math.round(t.n*v/100)} 条)`);
+      const tx=el('text',{x:x+(cw-1.5)/2,y:y+ch/2+4,'text-anchor':'middle','font-size':11,
+        'font-weight':600,fill:v>52?'#fff':'#1e2430','pointer-events':'none'},svg);
+      tx.textContent=v.toFixed(1);
+    });
+  });
+})();
+
+// 3. TOP5 c-TF-IDF keywords barchart
+const KW_BARS = [
+  {id:0, items:[['hamnet',0.0454],['agnes',0.0272],['grief',0.0217],['emotional',0.0214],['story',0.0211]]},
+  {id:1, items:[['hamlet',0.0322],['shakespeare',0.0304],['story',0.0249],['acting',0.0193],['time',0.0188]]},
+  {id:2, items:[['story',0.0338],['beautiful',0.0276],['acting',0.0273],['emotions',0.0265],['powerful',0.0255]]},
+  {id:3, items:[['jessie_buckley',0.0438],['beautiful',0.0366],['great',0.0326],['incredible',0.0323],['performance',0.0299]]},
+  {id:4, items:[['boring',0.0580],['bad',0.0518],['hours',0.0488],['time',0.0394],['plot',0.0376]]},
+  {id:5, items:[['agnes',0.0642],['william',0.0386],['story',0.0264],['grief',0.0233],['scene',0.0208]]},
+  {id:6, items:[['pain',0.0375],['grief',0.0373],['art',0.0307],['agnes',0.0263],['death',0.0230]]}
+];
+document.getElementById('kwPanels').innerHTML = KW_BARS.map(p => {
+  const t = TOPICS[p.id], mx = p.items[0][1];
+  return `<div class="kw-panel"><h4>Topic ${p.id} · ${t.zh}</h4>` + p.items.map(([w,v]) =>
+    `<div class="kw-bar" data-kw="${p.id}|${w}|${v.toFixed(4)}"><span>${w}</span>
+     <div class="kw-track"><div class="kw-fill" style="width:${(v/mx*100).toFixed(1)}%"></div></div>
+     <span class="kw-val">${v.toFixed(4)}</span></div>`).join('') + '</div>';
+}).join('');
+document.querySelectorAll('.kw-bar').forEach(row => {
+  const [id,w,v] = row.dataset.kw.split('|');
+  bindTip(row, `Topic ${id} · "${w}" · c-TF-IDF = ${v}`);
+});
+
+// 4. Topic hierarchy (exact coordinates from visualize_hierarchy)
+const HIER_LINKS = [
+  [[0,-5],[0.742,-5],[0.742,-36.875],[0.592,-36.875]],
+  [[0.434,-20],[0.592,-20],[0.592,-53.75],[0.513,-53.75]],
+  [[0,-15],[0.434,-15],[0.434,-25],[0,-25]],
+  [[0,-35],[0.471,-35],[0.471,-50],[0.276,-50]],
+  [[0,-45],[0.276,-45],[0.276,-55],[0,-55]],
+  [[0.471,-42.5],[0.513,-42.5],[0.513,-65],[0,-65]]
+];
+const HIER_LEAVES = [
+  {y:-5,  id:4, short:'节奏批评',       words:'boring_bad_hours_time_plot'},
+  {y:-15, id:2, short:'审美共鸣',       words:'story_beautiful_acting_emotions_powerful'},
+  {y:-25, id:3, short:'表演 / Buckley', words:'jessie_buckley_beautiful_great_incredible_performance'},
+  {y:-35, id:5, short:'人物关系',       words:'agnes_william_story_grief_scene'},
+  {y:-45, id:0, short:'整体评价',       words:'hamnet_agnes_grief_emotional_story'},
+  {y:-55, id:1, short:'莎剧互文',       words:'hamlet_shakespeare_story_acting_time'},
+  {y:-65, id:6, short:'丧子与升华',     words:'pain_grief_art_agnes_death'}
+];
+(function(){
+  const svg = document.getElementById('hierChart');
+  const hx = x => 235 + x/0.80*700, hy = y => 26 + (-5-y)/60*300;
+  HIER_LINKS.forEach(pts => {
+    const d = pts.map((p,i) => (i?'L':'M')+' '+hx(p[0]).toFixed(1)+' '+hy(p[1]).toFixed(1)).join(' ');
+    const path = el('path',{d:d,fill:'none',stroke:'#3d7ea8','stroke-width':1.6,cursor:'pointer'},svg);
+    bindTip(path, pts.map(p => `(${p[0].toFixed(2)}, ${p[1].toFixed(1)})`).join(' → '));
+  });
+  [[0.471,-42.5],[0.434,-20],[0.276,-50],[0.513,-53.75],[0.592,-36.875]].forEach(([x,y]) =>
+    el('circle',{cx:hx(x),cy:hy(y),r:3,fill:'#1e2430'},svg));
+  HIER_LEAVES.forEach(l => {
+    const cy=hy(l.y), cx=hx(0);
+    el('circle',{cx:cx,cy:cy,r:4.5,fill:'#7b3f4a'},svg);
+    const tx=el('text',{x:cx-12,y:cy+4,'text-anchor':'end','font-size':11.5,fill:'#1e2430',cursor:'pointer'},svg);
+    tx.textContent = `T${l.id} ${l.short}`;
+    bindTip(tx, `Topic ${l.id} · ${TOPICS[l.id].zh} · 代表词串: ${l.words}`);
+    const ws=el('text',{x:cx+12,y:cy-7,'font-size':10.5,fill:'#5d6675','pointer-events':'none'},svg);
+    ws.textContent = l.words.replace(/_/g,' ');
+  });
+})();
+
+// 5. Topic map (exact UMAP projection & sizes from visualize_topics)
+const SHORT = {0:'整体评价',1:'莎剧互文',2:'审美共鸣',3:'表演 / Buckley',4:'节奏批评',5:'人物关系',6:'丧子与升华'};
+const MAP_POINTS = [
+  {id:0, x:0.7602,  y:11.4229, n:341, words:'hamnet | agnes | grief | emotional | story'},
+  {id:1, x:0.2364,  y:11.0378, n:103, words:'hamlet | shakespeare | story | acting | time'},
+  {id:2, x:-3.5028, y:8.3674,  n:69,  words:'story | beautiful | acting | emotions | powerful'},
+  {id:3, x:-2.8854, y:8.4876,  n:62,  words:'jessie_buckley | beautiful | great | incredible | performance'},
+  {id:4, x:-3.1747, y:9.2076,  n:37,  words:'boring | bad | hours | time | plot'},
+  {id:5, x:-1.3439, y:7.7123,  n:29,  words:'agnes | william | story | grief | scene'},
+  {id:6, x:-1.8955, y:7.7819,  n:23,  words:'pain | grief | art | agnes | death'}
+];
+(function(){
+  const svg = document.getElementById('mapChart');
+  // 原始 visualize_topics 的坐标轴范围与十字分割线坐标（650×650 正方形画布）
+  const X0=-4.028216147422791, X1=0.8741945892572403;
+  const Y0=6.555452418327332,  Y1=13.13637580871582;
+  const QX=-1.5770107790827752, QY=9.845914113521577;
+  const mx = x => 40 + (x-X0)/(X1-X0)*520;
+  const my = y => 560 - (y-Y0)/(Y1-Y0)*520;
+  el('rect',{x:40,y:40,width:520,height:520,fill:'none',stroke:'#ecebe5','stroke-width':1},svg);
+  el('line',{x1:mx(QX),y1:40,x2:mx(QX),y2:560,stroke:'#CFD8DC','stroke-width':2},svg);
+  el('line',{x1:40,y1:my(QY),x2:560,y2:my(QY),stroke:'#9E9E9E','stroke-width':2},svg);
+  const d1=el('text',{x:48,y:my(QY)-9,'font-size':11,fill:'#78909C'},svg);
+  d1.textContent='D1';
+  const d2=el('text',{x:mx(QX)+9,y:56,'font-size':11,fill:'#78909C'},svg);
+  d2.textContent='D2';
+  MAP_POINTS.forEach(p => {
+    const cx=mx(p.x), cy=my(p.y), r=7+Math.sqrt(p.n)*0.9;
+    const c=el('circle',{cx:cx,cy:cy,r:r,fill:'rgba(61,126,168,.55)',stroke:'#2c5c7d','stroke-width':1.6,cursor:'pointer'},svg);
+    bindTip(c, `Topic ${p.id} · ${TOPICS[p.id].zh} · ${p.n} 条 · ${p.words}`);
+    const tid=el('text',{x:cx,y:cy+4,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#1e2430','pointer-events':'none'},svg);
+    tid.textContent='T'+p.id;
+    const lb=el('text',{x:cx,y:cy+r+14,'text-anchor':'middle','font-size':10.5,fill:'#5d6675','pointer-events':'none'},svg);
+    lb.textContent=SHORT[p.id];
+  });
+})();
 </script>
 </body>
 </html>
