@@ -18,8 +18,8 @@ This project models the topics of English IMDb user reviews of *Hamnet* with **B
 2. 各主题的情感分布有何差异？哪些议题伴随正面评价，哪些伴随批评？/ How does sentiment vary across topics?
 3. 未归入任何主题的高密度离群文档（`-1`）是否存在系统性情感偏差？/ Do outlier documents (`topic = -1`) show systematic sentiment bias?
 
-**在线展示 / Live showcase**：https://suki4700.github.io/BERTopic_IMDb_Hamnet/
-**代码仓库 / Repository**：https://github.com/suki4700/BERTopic_IMDb_Hamnet
+**在线展示 / Live showcase**：`https://suki4700.github.io/BERTopic_IMDb_Hamnet/`
+**代码仓库 / Repository**：`https://github.com/suki4700/BERTopic_IMDb_Hamnet`
 
 ---
 
@@ -35,7 +35,7 @@ This project models the topics of English IMDb user reviews of *Hamnet* with **B
   - `8–10` → **Positive**（567 条，63.6%）
 - 两阶段文本处理：
   1. **嵌入输入**：仅去除 HTML 标签、URL 与 emoji，**不分词、不删停用词**，保留完整自然句与 not / but / however 等情感与转折线索；
-  2. **主题词表示**：在聚类完成后，才用 `userdict.txt` 保护专名与固定表达、按词边界切分、移除 337 个英文与影评领域停用词，并提取 1–2 gram，供 c-TF-IDF 排序。
+  2. **主题词表示**：在聚类完成后，才用 `userdict.txt` 保护专名与固定表达、按词边界切分、移除 337 个停用词（sklearn 内置英文 314 个 + 独立文件 `stopwords.txt` 中的影评领域词 23 个），并提取 1–2 gram，供 c-TF-IDF 排序。两个 txt 文件独立维护，增删词条无需改代码。
 
 ### 2.2 模型与关键参数 / Model and hyperparameters
 
@@ -45,12 +45,18 @@ This project models the topics of English IMDb user reviews of *Hamnet* with **B
 | UMAP | `n_neighbors=15, n_components=5, min_dist=0.0, metric='cosine', random_state=42` | 降维；`min_dist=0.0` 抑制离群值，固定种子保证可复现 |
 | HDBSCAN | `min_cluster_size=10, cluster_selection_method='eom', prediction_data=True` | 密度聚类；低密度文档自动标为 `-1` |
 | Topic reduction | `nr_topics=8` | 层次合并相近小簇，最终得到 7 个可用主题 |
-| CountVectorizer | `stop_words=337, ngram_range=(1,2), min_df=2` | 仅用于 c-TF-IDF 关键词提取 |
+| CountVectorizer | `stop_words=337, ngram_range=(1,2), min_df=2` | 仅用于 c-TF-IDF 关键词提取；停用词由 sklearn 314 词 + `stopwords.txt` 23 词组成 |
 | 噪声策略 | 保留 `-1`，不调用 `reduce_outliers()` | 用 `Noise_Diagnostic` 工作表检验其系统性偏差 |
 
 ### 2.3 辅助指标 / Auxiliary metric
 
-`helpfulness_ratio = (up + 1) / (up + down + 2)` 为 Beta(1,1) 先验下的 add-one 平滑赞成比例，零投票时为 0.5。该指标仅用于代表评论排序与描述统计，**不参与主题聚类与情感标注**。代表评论要求至少 1 张总票，同分按总票数降序；`Topic_Helpfulness` 工作表按主题给出 `Weighted_Helpfulness_Ratio` 与 `Downvote_Share (%)`，用于识别评论量大但反对票也多的主题。若换用只提供单侧点赞/浏览/评论数的平台，脚本自动跳过该比率，代表评论改按 `topic_probability` 排序，避免生成伪比率。
+`helpfulness_ratio = (up + 1) / (up + down + 2)` 为 Beta(1,1) 先验下的 add-one 平滑赞成比例（即 Laplace 继承法则，Wilson, 1927, p. 210），零投票时为 0.5。该指标仅用于描述统计，**不参与主题聚类与情感标注**。平滑只缓解零票与极端值，不能消除小样本偏差（1 赞 0 踩与 500 赞 250 踩同为 0.667），因此代表评论排序另采用 **Wilson 置信区间下界（95%，z = 1.96；Wilson, 1927, pp. 209–210）** 并要求总票数 ≥ 5：票数越少下界压得越低，从而抑制低票评论靠「零踩」挤进前列。关于低票评论有用性校准的迭代贝叶斯思路，可参见 Guo et al. (2021)（仅核实书目与出版商摘要，未获开放全文，不作逐字引用）。
+
+`Topic_Helpfulness` 工作表按主题给出 `Weighted_Helpfulness_Ratio`、`Wilson_Lower_Bound` 与 `Downvote_Share (%)`，用于识别评论量大但反对票也多的主题。若换用只提供单侧点赞/浏览/评论数的平台，脚本自动跳过比率与 Wilson 下界，代表评论改按 `topic_probability` 排序，避免生成伪比率。
+
+### 2.4 星级—文本情感一致性诊断 / Robustness check
+
+星级是整体评价的弱监督代理标签，与文本局部情感并不完全等同（Borgholt et al., 2015）。脚本另以规则型情感工具 **VADER**（Hutto & Gilbert, 2014, pp. 216, 224；`compound` 按 ±0.05 分档）对影评文本独立打分，输出 `Sentiment_Consistency`（各星级组的 VADER 情感分布、一致率与冲突比例）和 `Conflict_Examples`（高星但文本负面、低星但文本正面各 5 条）。该诊断**不改动 `sentiment` 列，不参与主题建模与主题×情感交叉表**，仅作为代理标签效度的稳健性检验。需注意 VADER 面向社交媒体短文本，在约 200 词的长影评上极少给出 Neutral 档，因此「4–7 星」与 VADER 天然难以对齐，宜重点参考「Positive & Negative stars」两极子集的一致率。
 
 ---
 
@@ -78,8 +84,9 @@ This project models the topics of English IMDb user reviews of *Hamnet* with **B
 
 ```text
 BERTopic_Hamnet/
-├── hamnet_bertopic_pipeline.py      # 完整单脚本：抓取/读取 → 清洗 → 向量 → 聚类 → 表示 → 汇总 → 可视化
+├── hamnet_bertopic_pipeline.py      # 完整单脚本：抓取/读取 → 清洗 → 向量 → 聚类 → 表示 → 汇总 → 可视化（逐段中英双语注释）
 ├── userdict.txt                     # 英文专名与固定表达保护词典（8 条）
+├── stopwords.txt                    # 影评领域停用词表（23 条；与 sklearn 314 词合并为 337 个）
 ├── requirements.txt                 # Python 3.8 兼容的已验证依赖组合
 ├── README.md                        # 本说明
 ├── docs/index.html                  # GitHub Pages 静态展示页
@@ -92,19 +99,21 @@ BERTopic_Hamnet/
 │   ├── tokenized_docs.txt
 │   └── metadata.csv
 └── results/imdb/                    # 最终成果（本地，不上传 GitHub）
-    ├── hamnet_results.xlsx          # 6 张工作表
+    ├── hamnet_results.xlsx          # 8 张工作表
     ├── clustering_results.csv       # 文档级聚类结果
     ├── images/                      # 静态 PNG（热力图、关键词条形图、主题规模图）
     └── html/                        # Plotly 交互图（主题条形图、主题地图、层次图、时间趋势）
 ```
 
-`hamnet_results.xlsx` 工作表：
-1. `Review_Details` — 逐条影评、星级、情感、主题、投票与正文；
+`hamnet_results.xlsx` 工作表（无成对赞/踩数据时为 7 张，不含 `Topic_Helpfulness`）：
+1. `Review_Details` — 逐条影评、星级、情感、VADER 打分、主题、投票与正文；
 2. `Topic_x_Sentiment` — 主题 × 情感行百分比交叉表；
-3. `Topics_Keywords_Examples` — TOP10 关键词与代表评论；
+3. `Topics_Keywords_Examples` — TOP10 关键词与代表评论（按 Wilson 下限挑出）；
 4. `Noise_Diagnostic` — `-1` 噪声组的系统性偏差检验；
-5. `Topic_Helpfulness` — 主题级赞成/反对票与加权有用性汇总；
-6. `Hyperparameters` — 全量超参数、取值、作用与调节方向。
+5. `Sentiment_Consistency` — 星级标签与 VADER 文本情感的一致性诊断；
+6. `Conflict_Examples` — 星级与文本情感冲突的典型样例；
+7. `Topic_Helpfulness` — 主题级赞成/反对票、加权有用性与 Wilson 下限；
+8. `Hyperparameters` — 全量超参数、取值、作用与调节方向。
 
 ---
 
@@ -124,7 +133,7 @@ pip install -r requirements.txt
 
 ### 5.2 运行 / Execution
 
-将 `hamnet_reviews.csv` 与 `userdict.txt` 放在脚本同目录，然后：
+将 `hamnet_reviews.csv`、`userdict.txt`、`stopwords.txt` 放在脚本同目录，然后：
 
 ```bash
 python hamnet_bertopic_pipeline.py
@@ -136,7 +145,7 @@ python hamnet_bertopic_pipeline.py
 
 ### 5.3 输出 / Outputs
 
-运行结束后生成 `data/` 过程文件与 `results/imdb/` 最终成果（详见第四节）；控制台会打印主题表、噪声诊断表、主题级有用性汇总表及完成提示。
+运行结束后生成 `data/` 过程文件与 `results/imdb/` 最终成果（详见第四节）；控制台会打印主题表、噪声诊断表、主题级有用性汇总表、星级—文本一致性诊断表及完成提示。
 
 ---
 
@@ -155,7 +164,7 @@ python hamnet_bertopic_pipeline.py
 
 ## 七、方法局限 / Limitations
 
-- 星级是文本情感的**弱监督代理标签**，并不等同于人工标注的情感（Borgholt et al., 2015）；三分类阈值是在 Maas et al. (2011) 二分类阈值基础上的扩展，中间分保留为 Neutral。
+- 星级是文本情感的**弱监督代理标签**，并不等同于人工标注的情感（Borgholt et al., 2015）；三分类阈值是在 Maas et al. (2011) 二分类阈值基础上的扩展，中间分保留为 Neutral。脚本通过 `Sentiment_Consistency` 与 `Conflict_Examples` 报告星级与 VADER 文本情感的一致率及冲突样例，作为该代理标签的稳健性诊断。
 - `topic = -1` 保留而不强制归簇，代价是 25.6% 文档未进入主题表；已通过 `Noise_Diagnostic` 检验其无系统性偏差。
 - 主题数的收敛（`nr_topics=8`）与随机种子（`random_state=42`）属于可调节项，调整后需同时报告新参数与新结果。
 - 语料仅覆盖 IMDb 英文用户影评，不推断其他平台或其他语言观众的态度。
@@ -168,6 +177,10 @@ Borgholt, L., Simonsen, P., & Hovy, D. (2015). The rating game: Sentiment rating
 
 Grootendorst, M. (2022). BERTopic: Neural topic modeling with a class-based TF-IDF procedure. arXiv. https://doi.org/10.48550/arXiv.2203.05794
 
+Guo, X., Chen, G., Wang, C., Wei, Q., & Zhang, Z. (2021). Calibration of voting-based helpfulness measurement for online reviews: An iterative Bayesian probability approach. *INFORMS Journal on Computing, 33*(1), 246–261. https://doi.org/10.1287/ijoc.2019.0951
+
+Hutto, C. J., & Gilbert, E. (2014). VADER: A parsimonious rule-based model for sentiment analysis of social media text. In *Proceedings of the 8th International Conference on Web and Social Media (ICWSM)* (Vol. 8, No. 1, pp. 216–225). AAAI. https://doi.org/10.1609/icwsm.v8i1.14550
+
 Joyce, B., & Deng, J. (2019). Sentiment analysis using Naive Bayes approach with weighted reviews — A case study. In *2019 IEEE Global Communications Conference (GLOBECOM)* (pp. 1–6). IEEE. https://doi.org/10.1109/GLOCOM38437.2019.9013588
 
 Kim, M.-S., Lim, B.-Y., Shin, H.-S., & Kwon, H.-Y. (2020). Historical credibility for movie reviews and its application to weakly supervised classification. arXiv. https://doi.org/10.48550/arXiv.2010.05025
@@ -175,6 +188,8 @@ Kim, M.-S., Lim, B.-Y., Shin, H.-S., & Kwon, H.-Y. (2020). Historical credibilit
 Maas, A. L., Daly, R. E., Pham, P. T., Huang, D., Ng, A. Y., & Potts, C. (2011). Learning word vectors for sentiment analysis. In *Proceedings of the 49th Annual Meeting of the Association for Computational Linguistics: Human Language Technologies* (pp. 142–150). Association for Computational Linguistics.
 
 Pang, B., & Lee, L. (2005). Seeing stars: Exploiting class relationships for sentiment categorization with respect to rating scales. In *Proceedings of the 43rd Annual Meeting of the Association for Computational Linguistics (ACL'05)* (pp. 115–124). Association for Computational Linguistics. https://doi.org/10.3115/1219840.1219855
+
+Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association, 22*(158), 209–212. https://doi.org/10.1080/01621459.1927.10502953
 
 Zhang, K., Cheng, Y., Liao, W.-K., & Choudhary, A. (2011). Mining millions of reviews: A technique to rank products based on importance of reviews. In *Proceedings of the 13th International Conference on Electronic Commerce* (ICEC '11, Article 12, pp. 1–8). Association for Computing Machinery. https://doi.org/10.1145/2378104.2378116
 
