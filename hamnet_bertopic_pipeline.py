@@ -350,7 +350,8 @@ HYPERPARAMETER_NOTES = [
      "分箱数可与时间跨度配合调整。"),
 ]
 
-# 人工主题命名：依据 TOP10 关键词与代表评论逐条核对后确定。
+# 主题标签：依据各主题 TOP10 c-TF-IDF 关键词与代表评论概括拟定的解释性名称，
+# 仅用于结果展示，不参与聚类、情感标注或任何数值统计。
 FINAL_TOPIC_NAMES = {
     0: "Overall Evaluation & Core Narrative",
     1: "Shakespearean Text & Hamlet Intertextuality",
@@ -449,6 +450,11 @@ def wilson_lower_bound(up, down, z=WILSON_Z):
       500 赞 250 踩几乎同分。Wilson 下限把二项比例的不确定性显式纳入排序，
       票数越少下界压得越低，从而抑制「低票评论靠零踩挤进前列」的小样本偏差
       （Wilson, 1927, pp. 209–210 给出的区间下限公式）。
+      低票数下的系统性偏差亦见 Guo et al. (2021, pp. 247–248, 250, 256, 260)：
+      其以 Amazon 数据说明投票不足（undervoting）会使单纯赞成比例失真（91.7% 的
+      评论票数不超过 10，72.8% 的投票集中在 8.3% 的高票评论），并提出 Beta 先验
+      下的迭代贝叶斯概率（IBP）校准方法；本项目仅作主题级描述统计，故采用更轻量
+      的 Wilson 下限，而不训练有用性预测模型。
 
     公式（将原文 t = z²/n 代入并化简）：
       p̂ = up / (up + down), n = up + down，
@@ -502,7 +508,7 @@ def is_english(text):
 
 
 def clean_for_embedding(text):
-    """嵌入阶段轻度清洗：仅去除 HTML 标签、URL 与 emoji。
+    r"""嵌入阶段轻度清洗：仅去除 HTML 标签、URL 与 emoji。
 
     参数：text — 任意原始文本（先 str() 统一转字符串，避免 NaN 引发类型错误）。
     为什么只做这四步：
@@ -1451,7 +1457,7 @@ def main():
         sample = pick_representative_reviews(df, t, n=3)
         rows.append({
             "Topic": t,
-            # 人工命名优先，未在 FINAL_TOPIC_NAMES 中的主题退回自动编号
+            # 预设主题标签优先，未在 FINAL_TOPIC_NAMES 中的主题退回自动编号
             "Assigned Label": FINAL_TOPIC_NAMES.get(t, f"Topic {t}"),
             "Reviews": int((df["topic"] == t).sum()),
             "Usable (>=20)": "Yes" if int((df["topic"] == t).sum()) >= USABLE_MIN_DOCS else "No",
