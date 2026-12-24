@@ -123,7 +123,7 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
   <span class="eyebrow">Corpus Linguistics · Computational Text Analysis</span>
   <h1>《哈姆奈特》IMDb 英文用户影评<br><em>主题建模与情感分析</em></h1>
   <p class="sub">Topic Modeling and Sentiment Analysis of English IMDb Reviews of <em>Hamnet</em> (2025)</p>
-  <p class="lead">以赵婷执导影片 <em>Hamnet</em> 的 IMDb 英文用户影评为唯一语料，采用 Sentence-BERT + UMAP + HDBSCAN + c-TF-IDF 构建 BERTopic 主题模型，并以用户星级构造弱监督三分类情感标签，考察观众讨论的核心议题、情感取向与读者反馈之间的关系。</p>
+  <p class="lead">本项目以赵婷执导影片 <em>Hamnet</em> 的 IMDb 英文用户影评为唯一语料，采用 Sentence-BERT + UMAP + HDBSCAN + c-TF-IDF 构建 BERTopic 主题模型，并以用户星级构造弱监督三分类情感标签，考察观众讨论的核心议题、情感取向与读者反馈之间的关系。</p>
   <div class="pills">
     <span class="pill">仅用户影评 · 不含媒体评论</span>
     <span class="pill">可复现单脚本 Pipeline</span>
@@ -183,7 +183,7 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
 
 <section id="charts"><div class="wrap">
   <h2>专题可视化 <span class="en">Topic Diagnostics &amp; Visualizations</span></h2>
-  <p class="sec-desc">以下四图对应脚本输出的 <code>topic_sizes.png</code>、<code>topic_keywords_barchart.png</code>、<code>topic_hierarchy.html</code> 与 <code>topic_sentiment_heatmap.png</code>，以自包含矢量图重绘，数值取自同一批建模结果，离线与 GitHub Pages 均可直接查看。</p>
+  <p class="sec-desc">以下5图对应脚本输出的 <code>topic_sizes.png</code>、<code>topic_sentiment_heatmap.png</code>、<code>topic_keywords_barchart.png</code>、<code>topic_hierarchy.html</code>、 与 <code>topic_map.html</code>，以自包含矢量图重绘，数值取自同一批建模结果，离线与 GitHub Pages 均可直接查看。</p>
   <div class="chart-grid">
     <div class="chart-card">
       <h3>各主题文档数 <small>Topic Sizes (incl. −1 Noise)</small></h3>
@@ -247,7 +247,7 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
 
 <section id="consistency"><div class="wrap">
   <h2>星级—文本情感一致性诊断 <span class="en">Star vs. Text Sentiment</span></h2>
-  <p class="sec-desc">星级衡量的是观众对影片的「整体评价」，文本则常同时包含对表演、节奏、摄影等维度的局部判断，二者并不必然一致（Borgholt et al., 2015）。本版以规则型情感工具 VADER（Hutto &amp; Gilbert, 2014, pp. 216, 224；<code>compound</code> 按 ±0.05 分档）对全文独立打分做初步诊断，不改动主结果；结果显示该方法在本语料上效果不理想，后续计划改用人工标注。</p>
+  <p class="sec-desc">星级衡量的是观众对影片的「整体评价」，文本则常同时包含对表演、节奏、摄影等维度的局部判断，二者并不必然一致（Borgholt et al., 2015）。本版以规则型情感工具 VADER（Hutto &amp; Gilbert, 2014, pp. 216, 224；<code>compound</code> 按 ±0.05 分档）对全文独立打分做初步诊断，不改动主结果。结果显示该方法在本语料上效果不理想，后续计划改用人工标注。</p>
   <div class="card" style="overflow-x:auto">
     <table>
       <thead><tr><th>星级分组</th><th class="num">条数</th><th class="num">VADER 负面 (%)</th><th class="num">VADER 中性 (%)</th><th class="num">VADER 正面 (%)</th><th class="num">一致率 (%)</th><th class="num">冲突率 (%)</th></tr></thead>
