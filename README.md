@@ -5,8 +5,8 @@
 > 语料：赵婷执导《哈姆奈特》(Hamnet, IMDb `tt14905854`) 英文用户影评；仅用户影评，不含媒体/影评人评论。  
 > Corpus: English IMDb user reviews only (no press or critic reviews).
 
-**在线展示 / Live showcase**：`https://suki4700.github.io/BERTopic_IMDb_Hamnet/`  
-**代码仓库 / Repository**：`https://github.com/suki4700/BERTopic_IMDb_Hamnet`
+**在线展示 / Live showcase**：[https://suki4700.github.io/BERTopic_IMDb_Hamnet/](https://suki4700.github.io/BERTopic_IMDb_Hamnet/)  
+**代码仓库 / Repository**：[https://github.com/suki4700/BERTopic_IMDb_Hamnet](https://github.com/suki4700/BERTopic_IMDb_Hamnet)
 
 ## 一、项目简介 / Overview
 
@@ -28,7 +28,7 @@
 - **主情感标签**：`compound` 是 VADER 的归一化综合情感分（−1 至 +1）：情感词典给出词级 valence，经否定、程度副词、大写与标点规则调整后对一句求和，再以 `sum_s / sqrt(sum_s² + 15)` 归一化（vaderSentiment 源码 `normalize(score, alpha=15)`；Hutto & Gilbert, 2014）。按作者 Usage 示例用 NLTK `sent_tokenize()` 切句、逐句计算 `compound` 后取整篇均值 `vader_compound = (1 / m) Σ compound(sᵢ)`（m 为切句数，sᵢ 为第 i 句），再按官方 README 归纳的文献常用阈值 ±0.05 分为三档并完整报告分布：
   - `Positive (≥ +0.05)` **636 条（68.1%）** · `Neutral (−0.05, +0.05)` **145 条（15.5%）** · `Negative (≤ −0.05)` **153 条（16.4%）**
 - **星级对照列** `star_sentiment`：`1–3` 115 条、`4–7` 210 条、`8–10` 567 条、`Unrated` 42 条；不参与主题-情感交叉表，仅作对照（见 §2.4）。二者均为弱监督代理，不等同于人工标注（Borgholt et al., 2015）。
-- **两阶段文本处理**：VADER 打分基于去重与英文筛选后的原始 `doc`；嵌入输入仅去 HTML/URL/emoji，**不分词、不删停用词**，保留 not / but / however 等线索；聚类完成后才用 `userdict.txt` 保护专名、按词边界切分、移除 337 个停用词（当前环境下 sklearn 314 + `stopwords.txt` 23，运行时以脚本打印为准），提取 1–2 gram 供 c-TF-IDF 排序。两个 txt 独立维护。
+- **两阶段文本处理**：VADER 打分基于去重与英文筛选后的原始 `doc`；嵌入输入仅去 HTML/URL/emoji，**不分词、不删停用词**，保留 not / but / however 等线索；聚类完成后才用 [userdict.txt](userdict.txt) 保护专名、按词边界切分、移除 337 个停用词（当前环境下 sklearn 314 + [stopwords.txt](stopwords.txt) 23，运行时以脚本打印为准），提取 1–2 gram 供 c-TF-IDF 排序。两个 txt 独立维护。
 
 ### 2.2 关键参数 / Hyperparameters
 
@@ -62,7 +62,7 @@
 
 ## 三、主要结果 / Key Findings
 
-934 条影评经聚类得到 **7 个主题**与 **328 条 `-1` 噪声（35.1%）**；情感列为 VADER 三分类行百分比。全部主题与噪声均完整报告；主题标签由人工查看各主题 TOP10 c-TF-IDF 关键词与代表评论后命名（后处理映射，只在展示层使用），不参与聚类或情感统计。如需重新命名，可在项目根目录的 `topic_names.csv` 写入 `topic,name` 两列后重跑；当前 7 个名称即存于该文件，代码中不预设主题名称。
+934 条影评经聚类得到 **7 个主题**与 **328 条 `-1` 噪声（35.1%）**；情感列为 VADER 三分类行百分比。全部主题与噪声均完整报告；主题标签由人工查看各主题 TOP10 c-TF-IDF 关键词与代表评论后命名（后处理映射，只在展示层使用），不参与聚类或情感统计。如需重新命名，可在项目根目录的 [topic_names.csv](topic_names.csv) 写入 `topic,name` 两列后重跑；当前 7 个名称即存于该文件，代码中不预设主题名称。
 
 | Topic | 主题名称                                                  |  条数 |   负面 / 中性 / 正面 (%) | 加权有用性比率 |
 | ----- | ----------------------------------------------------- | --: | -----------------: | ------: |
@@ -99,13 +99,15 @@
     └── html/                        # Plotly 交互图
 ```
 
+**仓库内快捷入口**：[hamnet_bertopic_pipeline.py](hamnet_bertopic_pipeline.py) · [topic_names.csv](topic_names.csv) · [requirements.txt](requirements.txt) · [docs/index.html](docs/index.html) · [samples/hamnet_reviews_sample_50.csv](samples/hamnet_reviews_sample_50.csv)
+
 Excel 工作表：`Review_Details`、`Topic_x_Sentiment`、`Topics_Keywords_Examples`、`Noise_Diagnostic`、`Disagreement_Examples`、`Topic_Helpfulness`、`Star_Distribution`、`Hyperparameters`（无成对赞/踩数据时不含 `Topic_Helpfulness`，共 7 张）。
 
 ---
 
 ## 五、运行说明 / How to Run
 
-已在 **Python 3.8.20 / bertopic 0.16.4 / sentence-transformers 3.2.1 / scipy 1.9.3** 下验证（兼容组合见 `requirements.txt`）。
+已在 **Python 3.8.20 / bertopic 0.16.4 / sentence-transformers 3.2.1 / scipy 1.9.3** 下验证（兼容组合见 [requirements.txt](requirements.txt)）。
 
 ```bash
 conda create -n bertopic_env python=3.8 -y
@@ -117,9 +119,9 @@ python hamnet_bertopic_pipeline.py
 
 将 `hamnet_reviews.csv`、`userdict.txt`、`stopwords.txt` 放在脚本同目录；脚本默认设 `HF_ENDPOINT=https://hf-mirror.com`，若 `data/embeddings.npy` 与 `data/metadata.csv` 与当前语料 id 对齐则复用缓存。需重抓数据时设 `APIFY_API_TOKEN` 并删去本地 CSV。
 
-**配置与人工标注的边界**：脚本内只放算法配置、公式与通用逻辑，不写死任何运行结果或人工判断。主题名称由人工在模型跑出主题编号、TOP10 关键词与代表评论后填入 `topic_names.csv`（两列 `topic,name`，未填写时显示 `Topic N`，只影响展示列）；专名保护词典 `userdict.txt` 与领域停用词 `stopwords.txt` 亦由人工维护；主题编号、关键词、情感分布、噪声比例、相关性与代表评论全部由当次运行的数据计算。
+**配置与人工标注的边界**：脚本内只放算法配置、公式与通用逻辑，不写死任何运行结果或人工判断。主题名称由人工在模型跑出主题编号、TOP10 关键词与代表评论后填入 [topic_names.csv](topic_names.csv)（两列 `topic,name`，未填写时显示 `Topic N`，只影响展示列）；专名保护词典 [userdict.txt](userdict.txt) 与领域停用词 [stopwords.txt](stopwords.txt) 亦由人工维护；主题编号、关键词、情感分布、噪声比例、相关性与代表评论全部由当次运行的数据计算。
 
-**关键函数索引 / Key functions**（按执行顺序，完整实现见 `hamnet_bertopic_pipeline.py`）：
+**关键函数索引 / Key functions**（按执行顺序，完整实现见 [hamnet_bertopic_pipeline.py](hamnet_bertopic_pipeline.py)）：
 
 | 函数 | 作用 |
 | --- | --- |
@@ -129,7 +131,7 @@ python hamnet_bertopic_pipeline.py
 | `load_or_generate_embeddings()` | `all-MiniLM-L6-v2` 嵌入生成与 id 对齐缓存复用 |
 | `tokenize_corpus()` | 主题词表示分词与 337 停用词移除 |
 | `fit_topic_model()` | UMAP + HDBSCAN + c-TF-IDF 主题建模；打印自动主题编号与 TOP5 关键词 |
-| `load_manual_topic_names()` / `apply_topic_names()` | 读取并套用人工主题命名表 `topic_names.csv`（后处理，不参与建模） |
+| `load_manual_topic_names()` / `apply_topic_names()` | 读取并套用人工主题命名表 [topic_names.csv](topic_names.csv)（后处理，不参与建模） |
 | `noise_diagnostic()` | −1 噪声组与已归类组偏差检验 |
 | `star_distribution_tables()` | 星级-VADER 分布表 A / 表 B |
 | `topic_helpfulness_table()` | 主题级加权有用性与 Wilson 下限 |
@@ -141,7 +143,7 @@ python hamnet_bertopic_pipeline.py
 
 - **跨平台**：改 `SOURCE_NAME` / `CSV_PATH`、按需补 `COLUMN_ALIASES` 与星级分箱；输出写入 `results/<SOURCE_NAME>/`，互动指标按成对赞/踩列自动启用或跳过。不同平台评分与投票机制不同，星级与 `helpfulness_ratio` 不作跨平台直接换算；中文语料需另建分词、停用词与多语言嵌入流程。
 - **局限**：VADER 与星级均非人工金标准，切句级打分仍有题材词与反讽误判；`-1` 保留不归簇，代价是 35.1% 文档未进入主题表；`nr_topics=8` 与 `random_state=42` 属可调节项，调整后需同时报告新参数与结果；语料仅限 IMDb 英文用户影评。
-- **样例**：`samples/hamnet_reviews_sample_50.csv` 为从 934 条中分层抽取的 50 条脱敏样例，已移除用户标识与爬虫元数据，仅用于字段核对，**不是复现实验结果的语料**。完整语料因平台条款未随仓库公开。
+- **样例**：[samples/hamnet_reviews_sample_50.csv](samples/hamnet_reviews_sample_50.csv) 为从 934 条中分层抽取的 50 条脱敏样例，已移除用户标识与爬虫元数据，仅用于字段核对，**不是复现实验结果的语料**。完整语料因平台条款未随仓库公开。
 
 ---
 
