@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>《哈姆奈特》IMDb 英文用户影评主题建模与情感分析 | BERTopic × Hamnet</title>
-<meta name="description" content="基于 BERTopic 的《哈姆奈特》(Hamnet) IMDb 英文用户影评主题建模与星级弱监督情感分析静态展示页">
-<style>
+<html data-page-node-id="9FKZGMaNgpOCdbSafTW8vy" lang="zh-CN"><head data-page-node-id="r13Hh7zzkFFBHyehCuFTbs">
+<meta data-page-node-id="bXoOK1izjAnkp8BQuJU4C3" charset="UTF-8">
+<meta data-page-node-id="u0q8P4uBCYnUBVJ8vD8GlR" name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-page-node-id="zV8wXVT4NQttYHZWbSCs4x" data-pnid-children="YHl9wdnEfzU2YLeoYEMaOA">《哈姆奈特》IMDb 英文用户影评主题建模与情感分析 | BERTopic - Hamnet</title>
+<meta data-page-node-id="2d0xjBOJcYAEI0ukvvJCJQ" name="description" content="基于 BERTopic 的《哈姆奈特》(Hamnet) IMDb 英文用户影评主题建模与 VADER 文本情感分析静态展示页">
+<style data-page-node-id="7j3FydTF0pXLyBDzkMP2PY" data-pnid-children="DSHMz5bbfkjoxFtRS1a2at">
 :root{
   --bg:#f8f7f3; --surface:#ffffff; --ink:#1e2430; --muted:#5d6675; --line:#e3e1d9;
   --accent:#7b3f4a; --accent-soft:#f5eaec; --pos:#4b8b6b; --neu:#d6a354; --neg:#c25d5d;
+  --compound:#1565c0;
   --shadow:0 2px 14px rgba(30,36,48,.06);
 }
 *{box-sizing:border-box}
@@ -91,246 +91,255 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
 .chart-card svg{display:block;width:100%;height:auto;overflow:visible}
 .kw-panels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .kw-panel{background:#faf9f6;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-.kw-panel h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--ink)}
+.kw-panel h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--ink);display:flex;justify-content:space-between;gap:8px}
+.kw-max{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .kw-bar{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;font-size:11px;margin:4px 0}
 .kw-track{height:12px;background:#e7edf2;border-radius:3px;overflow:hidden}
 .kw-fill{height:100%;background:#3d7ea8;border-radius:3px}
 .kw-val{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.kw-axis{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;font-size:10px;color:var(--muted);margin-top:7px}
+.kw-axis-scale{display:flex;justify-content:space-between;border-top:1px solid #c9c7be;padding-top:3px;font-variant-numeric:tabular-nums}
 .heat-legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-top:12px}
 .heat-ramp{width:160px;height:10px;border-radius:3px;background:linear-gradient(90deg,#ffffcc,#a1dab4,#41b6c4,#2c7fb8,#253494)}
 .square-chart{max-width:620px;margin:0 auto}
 @media(max-width:760px){.grid2,.chart-grid,.kw-panels{grid-template-columns:1fr}.chart-card.full{grid-column:auto}.hero{padding:46px 0 36px}section{padding:38px 0}nav{gap:12px}}
 </style>
 </head>
-<body>
-<header><div class="wrap nav">
-  <div class="brand">Hamnet <span>×</span> BERTopic</div>
-  <nav>
-    <a href="#overview">概览</a>
-    <a href="#corpus">语料与方法</a>
-    <a href="#sentiment">主题 × 情感</a>
-    <a href="#topics">七个主题</a>
-    <a href="#charts">专题可视化</a>
-    <a href="#helpfulness">有用性</a>
-    <a href="#noise">噪声诊断</a>
-    <a href="#consistency">一致性诊断</a>
-    <a href="#reproduce">复现</a>
-    <a href="#refs">文献</a>
+<body data-page-node-id="wTgkvCia1xGOXK6TQkTuf2">
+<header data-page-node-id="77UH0auI6xm30aBjTogphH"><div data-page-node-id="gbJZiBkVV0EKXJTCWIAHqI" class="wrap nav">
+  <div data-page-node-id="DIqwP8KBjGOk01VYZXVex3" class="brand">Hamnet <span data-page-node-id="Slvewz6vsEu0uH3jXffrWp">-</span> BERTopic</div>
+  <nav data-page-node-id="Oso2UL4tWbzwh2P6fY2QmM">
+    <a data-page-node-id="qB4EfBSdieMPNIs89ddWMQ" href="#overview">概览</a>
+    <a data-page-node-id="Ix5SwQ6dDdUTjB5eP8E9Co" href="#corpus">语料与方法</a>
+    <a data-page-node-id="6JZeIQnsb2ienXRA2XYe77" href="#topics">七个主题</a>
+    <a data-page-node-id="X3hz19KhyxxzYVH2BN0PUV" href="#charts">专题可视化</a>
+    <a data-page-node-id="BhU0YtJHH2kbB8JyPRMU5y" href="#sentiment">主题-情感</a>
+    <a data-page-node-id="wvF32jaHgTGbz9CiahsvmU" href="#helpfulness">有用性</a>
+    <a data-page-node-id="dlCxshQrh0GvGF4rRdWoaZ" href="#noise">噪声诊断</a>
+    <a data-page-node-id="o30Hg9NMcBEVLiGMR2S2c8" href="#star-distribution">星级-VADER</a>
+    <a data-page-node-id="52VzkVbSWp7dwrauhVfE8i" href="#reproduce">复现</a>
+    <a data-page-node-id="Kvk4cYWE6hrK5RqFuYNc9S" href="#refs">文献</a>
   </nav>
 </div></header>
 
-<div class="wrap hero" id="overview">
-  <span class="eyebrow">Corpus Linguistics · Computational Text Analysis</span>
-  <h1>《哈姆奈特》IMDb 英文用户影评<br><em>主题建模与情感分析</em></h1>
-  <p class="sub">Topic Modeling and Sentiment Analysis of English IMDb Reviews of <em>Hamnet</em> (2025)</p>
-  <p class="lead">本项目以赵婷执导影片 <em>Hamnet</em> 的 IMDb 英文用户影评为唯一语料，采用 Sentence-BERT + UMAP + HDBSCAN + c-TF-IDF 构建 BERTopic 主题模型，并以用户星级构造弱监督三分类情感标签，考察观众讨论的核心议题、情感取向与读者反馈之间的关系。</p>
-  <p>在线展示 / Live showcase：https://suki4700.github.io/BERTopic_IMDb_Hamnet/</p>
-  <p>代码仓库 / Repository：`https://github.com/suki4700/BERTopic_IMDb_Hamnet</p>
-  <div class="pills">
-    <span class="pill">仅用户影评 · 不含媒体评论</span>
-    <span class="pill">可复现单脚本 Pipeline</span>
+<div data-page-node-id="t7XqDqAXglLMkrqTjvwahL" class="wrap hero" id="overview">
+  <span data-page-node-id="iRcO9jEju85MoTb3XwlsXR" class="eyebrow">Corpus Linguistics · Computational Text Analysis</span>
+  <h1 data-page-node-id="8QzOF0eSeGfAi2bShtCsO6">《哈姆奈特》IMDb 英文用户影评<br data-page-node-id="PjB48RA7na5pO4nCjV6jjo"><em data-page-node-id="xxVo2X0OW9s78AA8vOnda1">主题建模与情感分析</em></h1>
+  <p data-page-node-id="iUBpik3pYCV6k2yXFf3tL0" class="sub">Topic Modeling and Sentiment Analysis of English IMDb Reviews of <em data-page-node-id="FZHjM5GaPIOYWJoVgYrdbA">Hamnet</em> (2025)</p>
+  <p data-page-node-id="GxBh4dqJhDuwIC76AIwzTW" class="lead">本项目以赵婷执导影片《哈姆奈特》（<em data-page-node-id="ewvQmxnvCjMjrcECFqSh33">Hamnet, 2025</em>）的 IMDb 英文用户影评为唯一语料，先用 VADER（切句级 compound ±0.05）逐篇判定文本情感，再用 Sentence-BERT + UMAP + HDBSCAN + c-TF-IDF 构建 BERTopic 主题模型并制作主题-情感交叉表，考察观众讨论的核心议题、情感取向与读者反馈之间的关系。</p>
+  <p data-page-node-id="FBSsWsOmvNN2SGWxofaD7b" class="lead" style="margin-top:14px;font-size:14px;color:var(--muted)">影片改编自 Maggie O'Farrell 同名小说，以莎士比亚之子 Hamnet 夭折与《哈姆雷特》的创作缘起为叙事核心，由中国导演赵婷（Chloé Zhao，曾凭《无依之地》获第 93 届奥斯卡最佳导演）执导，获第 83 届金球奖最佳剧情片、第 98 届奥斯卡最佳女主角（Jessie Buckley）等荣誉。</p>
+  <div data-page-node-id="3J5IbABroWbxu5MwAICSHB" class="pills">
+    <span data-page-node-id="MWgBjb0XRsZKjo3FdfIM4S" class="pill">仅用户影评 · 不含媒体评论</span>
+    <span data-page-node-id="BjnPpXET6syYA4x8KSPQ6v" class="pill">可复现单脚本 Pipeline</span>
   </div>
-  <div class="stats">
-    <div class="stat"><b>892</b><small>有效英文用户影评 / Reviews</small></div>
-    <div class="stat"><b>7</b><small>可用主题 / Usable topics (≥20)</small></div>
-    <div class="stat"><b>3</b><small>情感类别 / Sentiment classes</small></div>
-    <div class="stat"><b>7.47</b><small>平均星级 / Mean rating (/10)</small></div>
-    <div class="stat"><b>25.6%</b><small>−1 离群文档 / Outliers</small></div>
+  <div data-page-node-id="7ERQbGOUxG5BPQ0tRA1LdB" class="stats">
+    <div data-page-node-id="ldp80Lagd15HBKmkeb5HTZ" class="stat"><b data-page-node-id="PGqwme5YrnhJ4eVagELrmf">934</b><small data-page-node-id="OEVSljkzbTqKcZjncFByHE">有效英文用户影评 / Reviews</small></div>
+    <div data-page-node-id="cjcAkHwTujP0MR4z1w0AHX" class="stat"><b data-page-node-id="8NUTaTpCUDjJut9jg7hTUc">7</b><small data-page-node-id="9WD06qHVsHvWIm9ffA8mHg">主题 / Topics</small></div>
+    <div data-page-node-id="Mfa11MAKf4m0wWZEqmN3rK" class="stat"><b data-page-node-id="Q8WwsIHI5hHFlU0DhKQ4Y7">3</b><small data-page-node-id="e6FWtPbojf2eMjGOmXWchS">情感类别 / Sentiment classes</small></div>
+    <div data-page-node-id="GZgc09alBFcP6cPpwXd1Oy" class="stat"><b data-page-node-id="LGmGBkpRqA1lb6Q8lQ52Xg">7.47</b><small data-page-node-id="W2JCZpOcBek5E3eAEXsCsI">平均星级 / Mean rating (/10)</small></div>
+    <div data-page-node-id="h3tL2br4WkIMUWYGovknwg" class="stat"><b data-page-node-id="52UziLqm8jPANrTqq2xVh7">35.1%</b><small data-page-node-id="uBMmqtX2bRMZVX0xZVcNZL">−1 离群文档 / Outliers</small></div>
   </div>
 </div>
 
-<section id="corpus"><div class="wrap">
-  <h2>语料与处理流程 <span class="en">Corpus &amp; Pipeline</span></h2>
-  <p class="sec-desc">原始抓取 934 条，经去重、剔除无星级记录与语言过滤后保留 892 条英文用户影评（2025-09-07 至 2026-12-23），累计赞成票 10,029、反对票 6,193。两阶段文本处理保证语义嵌入不丢失功能词，同时让主题词表示干净可读。</p>
-  <div class="flow">
-    <div class="step"><i>STEP 1</i><b>抓取与筛选</b><span>Apify <code>omkar-cloud/imdb-reviews-scraper</code>；仅用户影评、英文、有星级</span></div>
-    <div class="step"><i>STEP 2</i><b>轻度清洗</b><span>去 HTML / URL / emoji；不分词、不删停用词，保留否定与转折线索</span></div>
-    <div class="step"><i>STEP 3</i><b>文档嵌入</b><span><code>all-MiniLM-L6-v2</code> 384 维，缓存 <code>embeddings.npy</code></span></div>
-    <div class="step"><i>STEP 4</i><b>降维与聚类</b><span>UMAP (15, 5, 0.0, cosine) → HDBSCAN (min_cluster_size=10)</span></div>
-    <div class="step"><i>STEP 5</i><b>主题表示</b><span>专名保护 → 分词 → 337 停用词（含 stopwords.txt）→ 1–2 gram → c-TF-IDF</span></div>
-    <div class="step"><i>STEP 6</i><b>情感与汇总</b><span>1–3 负 / 4–7 中 / 8–10 正；交叉表、噪声诊断、可视化</span></div>
+<section data-page-node-id="6vHPbBTW94ifAZhdyGX2E4" id="corpus"><div data-page-node-id="glzVs7oaDTK256CJxEFU6H" class="wrap">
+  <h2 data-page-node-id="q2BMSraVghuxMwIHlawzBm">语料与处理流程 <span data-page-node-id="vIHPxaPQ0vtgzMksPL5w7S" class="en">Corpus &amp; Pipeline</span></h2>
+  <p data-page-node-id="M0hfuzAJAegwxGqDE5c4j2" class="sec-desc">以下统计数字为本次运行快照。原始抓取 934 条，经 <code data-page-node-id="GJpoLqBr6EsihN4SBI0RkZ" data-pnid-children="M28MbFYoGKXqVIBLiAOvBB">id</code> 去重与英文筛选后仍保留 934 条（其中 42 条无星级）；去重、非英文与短文本过滤未额外剔除样本。时间 2025-09-07 至 2026-12-23；有星评论 892 条平均星级 7.47 / 10，累计赞成票 10,289、反对票 6,500。</p>
+  <div data-page-node-id="VP67zCgr7V0rJdnmadonjx" class="flow">
+    <div data-page-node-id="zbUplCoydFLGrTRVF4s7Tz" class="step"><i data-page-node-id="HxvPdGhGZgTfyzsCzlRbnF">STEP 1</i><b data-page-node-id="JlmygdRmGFgGZfx9c2ITvU">抓取与去重</b><span data-page-node-id="webke7w3kwcGUqIGDioXnS">Apify <code data-page-node-id="8s8TlCwFWlZQM1tZOcn1Sj" data-pnid-children="THDmMLXZJsphbT8x4UQJeJ">omkar-cloud/imdb-reviews-scraper</code>；仅用户影评，按 <code data-page-node-id="LjhA8MMBDSCqHgGrexZxvn" data-pnid-children="iDKtXjnUl4SISreV8Vbtlv">id</code> 去重</span></div>
+    <div data-page-node-id="Rpv2bGFojO6t5DG98IUbc2" class="step"><i data-page-node-id="545dbsJq9INnMNrtNv6E23">STEP 2</i><b data-page-node-id="dSydAIYrV4ysTDRD8KY2lR">清洗筛选与星级对照</b><span data-page-node-id="qSoGeX2C2XxIglDpCoFi3Y">去短评、识别英文；星级另存 <code data-page-node-id="8xwqNrctGogbqVLjypSZi6" data-pnid-children="iF24saM4BRCoKhFDrLxO1D">star_sentiment</code> 作对照，无星保留</span></div>
+    <div data-page-node-id="QyfkeS87MYiGqB9xZ72M9u" class="step"><i data-page-node-id="etQpnBtHNLVkhIaUvxQwry">STEP 3</i><b data-page-node-id="nL2vTXJZbcKnEWBU2Aqehf">VADER 情感判定</b><span data-page-node-id="CmeiCxIj2d46T4GIxqbuTq">NLTK 切句 → 逐句 <code data-page-node-id="1bjaHV3I1hW0X83BtgNVCD" data-pnid-children="RxvBkI5mjKsOUGJ8JIuIdR">compound</code> 求均值 → ±0.05 分档</span></div>
+    <div data-page-node-id="nIHY9LE5pGsx7OeAaFUQl6" class="step"><i data-page-node-id="gvaxgjMVa7ociwmlzzsR0e">STEP 4</i><b data-page-node-id="EP4DuWi6r6atAfBALKy6VL">轻度清洗与文档嵌入</b><span data-page-node-id="GpEZDmUy2pdEWi3Yt78Op6">嵌入输入去 HTML / URL / emoji，不分词、不删停用词 → <code data-page-node-id="etb7O2oGl4Usj6ZLimpDjv" data-pnid-children="HTnVexhg8oDQvkE50hxb55">all-MiniLM-L6-v2</code> 384 维，缓存 <code data-page-node-id="7VMcdPG3K6DOWOBxvGti2R" data-pnid-children="XpdMXTwA1RHTI9pz6669vG">embeddings.npy</code></span></div>
+    <div data-page-node-id="5Q6yTHyKLNyW7OuDRwvwgH" class="step"><i data-page-node-id="oEYCmviWhuKpG4Jfr700J5">STEP 5</i><b data-page-node-id="CzkgnbVezazNnonhjkhCgB">降维与聚类</b><span data-page-node-id="05Fl8y4zL5ufDG2fWPKT63">UMAP (15, 5, 0.0, cosine) → HDBSCAN (min_cluster_size=10)</span></div>
+    <div data-page-node-id="ie9hl66VwIpn3H5r50Pcle" class="step"><i data-page-node-id="t1tuRTZzYE6rOoFVZi2s4s">STEP 6</i><b data-page-node-id="LXQ7bDJ1W8qCovnqmKQ4PC">主题表示与分层</b><span data-page-node-id="wIvCre60Bb0xn1ASyyvuFe">专名保护 → 分词 → 337 停用词 → c-TF-IDF → 主题-情感交叉表</span></div>
   </div>
-  <div class="note"><b>方法口径：</b>星级是文本情感的<strong>弱监督代理标签</strong>，并非人工金标准（Borgholt et al., 2015）；三分类在 Maas et al. (2011) 二分类阈值基础上保留中间分。<code>userdict.txt</code> 只在 c-TF-IDF 关键词阶段保护 <code>Jessie Buckley</code> 等专名与固定表达，<code>stopwords.txt</code> 独立维护 23 个影评领域停用词（与 sklearn 314 词合计 337 个），二者均不影响 Sentence-BERT 嵌入或文档聚类归属；脚本逐段附中英双语注释，便于核对每个库与参数的用途。</div>
+  <div data-page-node-id="wVVVxMkqfhfJoAqoofMOjE" class="note"><b data-page-node-id="C6pLByLs7wCzuuJWL7nBFM"><code data-page-node-id="SgRYeE8Oc812rIDioLV7qg" data-pnid-children="MD77LSYHNVwGbrGBJxGarc">compound&nbsp;</code></b>它是 VADER 输出的单个归一化综合情感分，范围 −1（最负面）到 +1（最正面）。计算分三步：① 情感词典给每个词一个 valence 分值，并按规则调整——否定词（如 <code data-page-node-id="HhwfNaGogTMiTFeaZwyK3n" data-pnid-children="nxmspQdfBMUxnGd3VEGfxL">not good</code>）反转符号、程度副词（<code data-page-node-id="JBWq33kmQMBAaN7V15yEhQ" data-pnid-children="sS6ZyVb1kGznp7yvIzQpGx">very</code>）放大强度、全大写与感叹号加强语气；② 将一句中所有调整后的词分求和，再叠加标点强调，得到 <code data-page-node-id="YD7kFgPwQM7lGnrh7OgXZY" data-pnid-children="WcPM8P9nwfdD3EYlAY52e0">sum_s</code>；③ 归一化 <code data-page-node-id="XCW95Ez2p6kJm9OECtF5Bl" data-pnid-children="2noQnsfqarrap6QATHMGVZ">compound = sum_s / sqrt(sum_s² + 15)</code>，把任意长度句子的总分压到 [−1, +1]（源码 <code data-page-node-id="w1JjUQATehuxzzt5iv8U4r" data-pnid-children="d44Nz20kjnRgpFNu71broZ">normalize(score, alpha=15)</code>；Hutto &amp; Gilbert, 2014；vaderSentiment README "About the Scoring"）。VADER 面向短句，故按作者 Usage 示例先用 NLTK <code data-page-node-id="pX1H1xGiY8GTRyVNZ8KAxW" data-pnid-children="Xwy57kWmGtyV22pK40RUNx">sent_tokenize()</code> 切句，逐句求 <code data-page-node-id="Mk0jArimLoRhmRZOVB9mZh" data-pnid-children="818DPTZQiE3hBsafBd0wsn">compound</code> 后取整篇均值 <code>vader_compound = (1 / m) Σ compound(sᵢ)</code>（m 为切句数，sᵢ 为第 i 句），再按官方 README 归纳的文献常用阈值 ±0.05 分为 Positive / Neutral / Negative 三档（636 / 145 / 153 条，即 68.1% / 15.5% / 16.4%）。星级另存 <code data-page-node-id="EXY4ClUhjXDAYAB8FIiWKz" data-pnid-children="eBWrluKzlO9ORwpiD1FkhB">star_sentiment</code> 作对照（Borgholt et al., 2015）；两者均非人工金标准。</div>
+  <div data-page-node-id="fLHdAoOoNZIh25JuoywV1c" class="note" style="background:#faf9f6;border-left-color:var(--line);color:var(--muted)"><b data-page-node-id="QzYQzXoosUjw9EZwekOOia">词表设置：</b><code data-page-node-id="oABv5IstEBOWMxHxnIHlBp" data-pnid-children="GPC8y7FcyKEhALgTtjnYcc">userdict.txt</code> 只在 c-TF-IDF 关键词阶段保护 <code data-page-node-id="XgDVRBBC3KRXjDCrjx2WA8" data-pnid-children="WTqhZ8g3CvEJFeHBYWVbD7">Jessie Buckley</code> 等专名与固定表达，<code data-page-node-id="BxYHE4IcVDQd0vrSpbbnzu" data-pnid-children="zrwcTn1CrrIuHcAxwUiYI3">stopwords.txt</code> 独立维护 23 个影评领域停用词（当前环境下与 sklearn 314 词合计 337 个，运行时以脚本打印为准）；两者均不影响 Sentence-BERT 嵌入或文档聚类归属。</div>
 </div></section>
 
-<section id="sentiment"><div class="wrap">
-  <h2>主题 × 情感分布 <span class="en">Topic × Sentiment</span></h2>
-  <p class="sec-desc">横条为各主题内部的行百分比（合计 100%）。7 个主题中，正面比例最高的是「审美体验与情感共鸣」(94.2%) 与「丧子之痛与艺术升华」(91.3%)，负面最集中的是「节奏拖沓与叙事批评」(64.9%)。</p>
-  <div class="grid2">
-    <div class="card">
-      <h3>各主题情感构成 <small>row percentage (%)</small></h3>
-      <div id="stacked"></div>
-      <div class="legend">
-        <span><i style="background:var(--neg)"></i>Negative (1–3)</span>
-        <span><i style="background:var(--neu)"></i>Neutral (4–7)</span>
-        <span><i style="background:var(--pos)"></i>Positive (8–10)</span>
+<section data-page-node-id="AYEyAfDve68aaErEMKGsld" id="topics"><div data-page-node-id="wGSCrpsmcoKTgBbSYT2SPV" class="wrap">
+  <h2 data-page-node-id="FwkRbJ9FVYs4VDAXaK3OES">七个主题 <span data-page-node-id="c4otldw19GltOjZRszlqT9" class="en">Seven Topics</span></h2>
+  <p data-page-node-id="A8nCFO1qGO5LFhfAAyi9wR" class="sec-desc">主题由语义聚类自动形成，主题标签依据各主题 TOP10 c-TF-IDF 关键词与代表评论概括拟定，仅作解释性展示，不参与聚类或情感统计；专名由 <code data-page-node-id="lLYPwseibUtBBvOIPURSvN" data-pnid-children="ieZrghcb83XYJhoYMsHPvp">userdict.txt</code> 保护，避免 <code data-page-node-id="ysMWFnkmmzIH1nPVAkTpCG" data-pnid-children="tbxVSDsTb85U5zhs7e3vdW">Jessie Buckley</code>、<code data-page-node-id="yWAi5qZ8xuCHH9denRn4XH" data-pnid-children="e39EeZqxelXYaqvQLFz5tz">Paul Mescal</code> 等被拆散。全部 7 个主题与 −1 噪声均完整报告。</p>
+  <div data-page-node-id="MwqF9FoyQLtG4Klk0A8mZe" class="topics" id="topicCards"></div>
+  <div data-page-node-id="9Na4r6x7Zro8o4RLIax0oi" class="chart-grid" style="margin-top:18px">
+    <div data-page-node-id="CkhiLNAb59vRYwdQwfuxQM" class="chart-card">
+      <h3 data-page-node-id="JtcwoqMwukmMSZNYHsyei6">图 1 · 各主题文档数 <small data-page-node-id="AqYfmmfxgJdL20tnwJ8bIs">Topic Sizes, incl. −1 Noise</small></h3>
+      <p data-page-node-id="f6Q2AMWz0HtvuRm37mf8fq" class="chart-sub">HDBSCAN 保留 −1 离群文档，不强制归簇；灰色柱为 328 条未归类影评（35.1%）。</p>
+      <svg data-page-node-id="YAAb4fonhbOWEtdnROiNDk" id="sizeChart" viewBox="0 0 520 270" role="img" aria-label="各主题文档数柱状图"></svg>
+    </div>
+  </div>
+</div></section>
+
+<section data-page-node-id="qnyNgQg8KAtOdRfap6jmv4" id="charts"><div data-page-node-id="AHQPcFiAH2bne0CMSWM3Ee" class="wrap">
+  <h2 data-page-node-id="qoLbEw8wvk72fAsKZQ8NIK">专题可视化 <span data-page-node-id="1Z86dIudAYve7GDACANnEN" class="en">Topic Diagnostics &amp; Visualizations</span></h2>
+  <p data-page-node-id="HPg39D0SjEYA94ZEeG3bUx" class="sec-desc">图 2–图 4 对应脚本输出的 <code data-page-node-id="80l0E4G0NWYg6SF5MCgHwk" data-pnid-children="HIcEWAZDnOmGFSICj5C7Du">topic_keywords_barchart.png</code>、<code data-page-node-id="sY8SDxyJS2pCA6xed6cxd5" data-pnid-children="ILJBMTV0jKENvmxBR8SMeO">topic_hierarchy.html</code> 与 <code data-page-node-id="yqF0MICDY1Bm4fWP1YlGme" data-pnid-children="lNHVU1oyGCjizzLjVkT3oj">topic_map.html</code>；图 1 位于「七个主题」一节，图 5 位于「主题-情感分布」一节，均以自包含矢量图重绘，数值取自同一批建模结果。</p>
+  <div data-page-node-id="FoFLx3hdO84HdwED3eXS9H" class="chart-grid">
+    <div data-page-node-id="3OV6jUVjmTPDGBFz5L0lTc" class="chart-card full">
+      <h3 data-page-node-id="wJtbAMLP5KwANXscWTCAnO">图 2 · 各主题 TOP5 关键词 <small data-page-node-id="nNGn9ntaWlZOcJwyyJ4ec2">Top 5 c-TF-IDF Terms by Topic</small></h3>
+      <p data-page-node-id="3htP8AA0ZEqdtIUjxt9HZk" class="chart-sub">按 c-TF-IDF 贡献度取每个主题前 5 个词项；条长在各主题内按本主题最高分归一化，因此各面板横轴上限不同（见每栏底部刻度与右上角「上限」）；右侧数字为原始 c-TF-IDF 得分；专名由 <code data-page-node-id="WJSCYgbF0aLae6CPYAPEPb" data-pnid-children="ncvExOxMd510cJ8ogxOKPD">userdict.txt</code> 作为整体词条参与计算。</p>
+      <div data-page-node-id="KhTwDtxt8RYlcpxsfrfLcs" class="kw-panels" id="kwPanels"></div>
+    </div>
+    <div data-page-node-id="3V4TiblIVdWN0PoCcGDKy9" class="chart-card full">
+      <h3 data-page-node-id="WFQ3DOLgw1LaceKILwpipH">图 3 · 主题层次聚类树 <small data-page-node-id="2TPNqDDcsDFn9vLa06Fmh3">Topic Hierarchy</small></h3>
+      <p data-page-node-id="hVVS0Iu3vi0bNtkoZjeU14" class="chart-sub">基于主题 c-TF-IDF 向量的层次聚类；横向距离表示簇间合并距离，叶节点标注主题编号与名称，悬停可见该主题的代表词串。</p>
+      <svg data-page-node-id="W17G6sCNVTAKejWwiAHXVG" id="hierChart" viewBox="0 0 1000 360" role="img" aria-label="主题层次聚类树状图"></svg>
+    </div>
+    <div data-page-node-id="xBHVJVxUUJEewQMM57hJtx" class="chart-card full">
+      <h3 data-page-node-id="ZjQURGOvuAVH6IpEot3xm1">图 4 · 主题距离图 <small data-page-node-id="ol7hFE22aDAOJ15ojESlvP">Intertopic Distance Map</small></h3>
+      <p data-page-node-id="k1Ri1vv22m2izzqltPWI5D" class="chart-sub">按原始 650×650 正方形画布与十字分割线复现；气泡面积与主题文档数成正比，位置接近表示语义相近；密集区域用折线引注标签。D1 / D2 为原图坐标轴范围的中线标注；坐标为相对距离，无实际单位。</p>
+      <div data-page-node-id="MgjYuXVX9cu5V4u33YpIMr" class="square-chart"><svg data-page-node-id="tp6PMjZbPRBnbv8FvEp4sF" id="mapChart" viewBox="0 0 600 600" role="img" aria-label="主题距离四象限气泡图"></svg></div>
+    </div>
+  </div>
+</div></section>
+
+<section data-page-node-id="IhAopLm0Se6Vv6VJA28M1r" id="sentiment"><div data-page-node-id="A9HTBasP7Ddjh6LgY8TDWg" class="wrap">
+  <h2 data-page-node-id="zJE0MMJIQgwPzpyRSFwEXB">主题-情感分布 <span data-page-node-id="aN0bcjPaNVX19rN3gFR2Tr" class="en">Topic-Sentiment</span></h2>
+  <p data-page-node-id="0WetD7P7Nr4sVfns3EHOBi" class="sec-desc">在已知各主题含义与规模之后，再看主题-情感交叉表：热力图与横条均为各主题内部的行百分比（合计 100%），情感维度为 VADER 文本情感。正面比例最高的是「Acting &amp; Jessie Buckley's Performance」(88.9%) 与「Overall Evaluation &amp; Emotional Response」(74.8%)，负面比例最高的是「Grief, Death &amp; Artistic Sublimation」(31.2%) 与「Agnes &amp; William: Family, Grief &amp; Relationship」(28.9%)。</p>
+  <div data-page-node-id="CVoXCOFu7044L3LYXAOf6U" class="chart-grid" style="margin-bottom:18px">
+    <div data-page-node-id="FKrAFJkxTqk6hOBX5EO6oS" class="chart-card">
+      <h3 data-page-node-id="KMjASduW1Cy1dIpq8rkfLr">图 5 · 主题-情感占比热力图 <small data-page-node-id="VQjZUCjiJK1PIhMhEgbWIb">Topic-Sentiment, %</small></h3>
+      <p data-page-node-id="cTub1AARqRviUiqtRsNQ7y" class="chart-sub">行百分比，每主题合计 100%；颜色越深表示该情感档位占比越高（YlGnBu 色阶）。</p>
+      <svg data-page-node-id="bGvxx3jCCQljgY6gD4VgK9" id="heatChart" viewBox="0 0 520 270" role="img" aria-label="主题与情感交叉热力图"></svg>
+      <div data-page-node-id="gU4kzmIyP9j44I7gpBm6eC" class="heat-legend"><span data-page-node-id="APxaUIt35BsCOcgXqdlCTJ">0%</span><div data-page-node-id="DJwrI2viVuM78KXC5M3yNs" class="heat-ramp"></div><span data-page-node-id="PxprIx1c7cCxCnTos1Yvlp">100%</span></div>
+    </div>
+  </div>
+  <div data-page-node-id="KUeMLdy94FK9zxi7vgigRi" class="grid2">
+    <div data-page-node-id="0f1d31PqHKG5jDUeI0GI5s" class="card">
+      <h3 data-page-node-id="EL7ptlm4brbAS2NLShT5WB">图 6 · 各主题情感构成 <small data-page-node-id="kh4Q1KT15GwapMOjnYArC3">Row %, by Topic</small></h3>
+      <div data-page-node-id="TAgklino6FomiH91tahfiN" id="stacked"></div>
+      <div data-page-node-id="9Q6N69ABo499XbLPcihauz" class="legend">
+        <span data-page-node-id="PDpFC5H88WfPElEPz1BuLp"><i data-page-node-id="rih06iyR7zaXIYrimNWt2d" style="background:var(--neg)"></i>VADER Negative (≤−0.05)</span>
+        <span data-page-node-id="AerKNHTKI3QzoPUDKYhPm0"><i data-page-node-id="Qvw5maOopyyARxZqXVqrcG" style="background:var(--neu)"></i>VADER Neutral (±0.05)</span>
+        <span data-page-node-id="oC6GtCEiPlLDfUDu6Vdeaq"><i data-page-node-id="WkVoHbvNt9cgZ0QCPcR2UR" style="background:var(--pos)"></i>VADER Positive (≥+0.05)</span>
       </div>
     </div>
-    <div class="card">
-      <h3>整体情感分布 <small>n = 892</small></h3>
-      <div class="donut-wrap">
-        <svg id="donut" width="170" height="170" viewBox="0 0 170 170" role="img" aria-label="整体情感分布环形图"></svg>
-        <div class="donut-legend" id="donutLegend"></div>
+    <div data-page-node-id="bZTSmYRJ8shXxiQYZQnE60" class="card">
+      <h3 data-page-node-id="cORW6l0tkGQpyWTJwAAw6L">图 7 · 整体情感分布 <small data-page-node-id="nhnLtDEXeOldQzDNv7HV3C">VADER, n = 934</small></h3>
+      <div data-page-node-id="r7m4P1lKLPWUJwANks9fZe" class="donut-wrap">
+        <svg data-page-node-id="6vohOAc5SlzscdRmjnE9Vn" id="donut" width="170" height="170" viewBox="0 0 170 170" role="img" aria-label="整体情感分布环形图"></svg>
+        <div data-page-node-id="upyrrSZVdZkZxVXayB2urk" class="donut-legend" id="donutLegend"></div>
       </div>
-      <p style="font-size:12.5px;color:var(--muted);margin:18px 0 0">总体呈明显正面倾向，符合影片在 IMDb 上的高评分特征；负面影评虽仅占 12.9%，却在「节奏与叙事批评」主题中高度聚集。</p>
+      <p data-page-node-id="7ydQOhI8iMaJMHVz4pis6N" style="font-size:12.5px;color:var(--muted);margin:18px 0 0">切句级 VADER 三分类结果：Positive 636 条（68.1%）、Neutral 145 条（15.5%）、Negative 153 条（16.4%）。切句后中性档不再塌缩，三档分布完整报告；负面文本在「丧子与升华」「Agnes 与 William 关系」等主题中相对集中。</p>
     </div>
   </div>
 </div></section>
 
-<section id="topics"><div class="wrap">
-  <h2>七个可用主题 <span class="en">Seven Interpretable Topics</span></h2>
-  <p class="sec-desc">主题由语义聚类自动形成，主题标签依据各主题 TOP10 c-TF-IDF 关键词与代表评论概括拟定，仅作解释性展示，不参与聚类或情感统计；下划线词项由 <code>userdict.txt</code> 保护，避免 <code>Jessie Buckley</code>、<code>Paul Mescal</code> 等专名被拆散。</p>
-  <div class="topics" id="topicCards"></div>
-</div></section>
-
-<section id="charts"><div class="wrap">
-  <h2>专题可视化 <span class="en">Topic Diagnostics &amp; Visualizations</span></h2>
-  <p class="sec-desc">以下5图对应脚本输出的 <code>topic_sizes.png</code>、<code>topic_sentiment_heatmap.png</code>、<code>topic_keywords_barchart.png</code>、<code>topic_hierarchy.html</code>、 与 <code>topic_map.html</code>，以自包含矢量图重绘，数值取自同一批建模结果，离线与 GitHub Pages 均可直接查看。</p>
-  <div class="chart-grid">
-    <div class="chart-card">
-      <h3>各主题文档数 <small>Topic Sizes (incl. −1 Noise)</small></h3>
-      <p class="chart-sub">HDBSCAN 保留 −1 离群文档，不强制归簇；灰色柱为 228 条未归类影评。</p>
-      <svg id="sizeChart" viewBox="0 0 520 270" role="img" aria-label="各主题文档数柱状图"></svg>
-    </div>
-    <div class="chart-card">
-      <h3>主题 × 情感热力图 <small>Topic × Sentiment Heatmap (%)</small></h3>
-      <p class="chart-sub">行百分比，每主题合计 100%；颜色越深表示该情感档位占比越高（YlGnBu 色阶）。</p>
-      <svg id="heatChart" viewBox="0 0 520 270" role="img" aria-label="主题与情感交叉热力图"></svg>
-      <div class="heat-legend"><span>0%</span><div class="heat-ramp"></div><span>100%</span></div>
-    </div>
-    <div class="chart-card full">
-      <h3>TOP5 c-TF-IDF 关键词 <small>Keywords Barchart by Topic</small></h3>
-      <p class="chart-sub">每个主题按 c-TF-IDF 贡献度取前 5 个词项；数值为归一化得分，下划线表示 <code>userdict.txt</code> 保护的专名或固定表达。</p>
-      <div class="kw-panels" id="kwPanels"></div>
-    </div>
-    <div class="chart-card full">
-      <h3>主题层次树 <small>Topic Hierarchy</small></h3>
-      <p class="chart-sub">基于主题 c-TF-IDF 向量的层次聚类；横向距离表示簇间合并距离，叶节点标注主题编号与名称，悬停可见该主题的代表词串。</p>
-      <svg id="hierChart" viewBox="0 0 1000 360" role="img" aria-label="主题层次聚类树状图"></svg>
-    </div>
-    <div class="chart-card full">
-      <h3>主题距离图 <small>Intertopic Distance Map</small></h3>
-      <p class="chart-sub">按原始 650×650 正方形画布与十字分割线（D1–D4 四象限）复现；气泡面积与主题文档数成正比，位置接近表示语义相近。坐标为相对距离，无实际单位。</p>
-      <div class="square-chart"><svg id="mapChart" viewBox="0 0 600 600" role="img" aria-label="主题距离四象限气泡图"></svg></div>
-    </div>
-  </div>
-</div></section>
-
-<section id="helpfulness"><div class="wrap">
-  <h2>读者有用性反馈 <span class="en">Helpfulness &amp; Contestation</span></h2>
-  <p class="sec-desc"><code>helpfulness_ratio = (up + 1) / (up + down + 2)</code> 为 Beta(1,1) 先验下的 add-one 平滑赞成比例（Laplace 继承法则，Wilson, 1927, p. 210），仅作平台内描述性辅助，不参与聚类与情感标注。平滑只缓解零票极端值，无法消除小样本偏差，因此代表评论排序改用 <strong>95% Wilson 置信区间下界</strong>（z = 1.96；Wilson, 1927, pp. 209–210）并要求总票数 ≥ 5：票数越少下界压得越低，避免「1 赞 0 踩」靠零踩挤进前列。关于低票评论有用性校准，Guo et al. (2021, pp. 247–248, 250, 256, 260) 指出投票不足（undervoting）会使单纯赞成比例在小票数下产生偏差（其 Amazon 数据中 91.7% 的评论票数不超过 10，72.8% 的投票集中在 8.3% 的高票评论），并提出 Beta 先验下的迭代贝叶斯概率（IBP）校准方法；本项目仅作主题级描述统计，不训练预测模型，故采用 Wilson 下限作轻量纠偏。</p>
-  <div class="card" style="overflow-x:auto">
-    <table>
-      <thead><tr>
-        <th>Topic</th><th>主题名称</th><th class="num">条数</th><th class="num">赞成票</th><th class="num">反对票</th>
-        <th class="num">加权有用性比率</th><th class="num">反对票占比 (%)</th>
+<section data-page-node-id="o6YJuRT3Uc7lL3KuYlxydA" id="helpfulness"><div data-page-node-id="oyFixSpduQDyBj0DnHt0YJ" class="wrap">
+  <h2 data-page-node-id="CHZE2eRAvjF02w3fzHBIG0">读者有用性统计 <span data-page-node-id="d164Y3gYe3m86J1VsgGRWO" class="en">Helpfulness &amp; Downvote Statistics</span></h2>
+  <p data-page-node-id="J8yDRlieU3Kl7CoMBBLdxM" class="sec-desc"><code data-page-node-id="2oSGFecAwWdGUVGFZyjKut" data-pnid-children="QZjpHTTSt6v4HLBCwUDs83">helpfulness_ratio = (up + 1) / (up + down + 2)</code> 为 Beta(1,1) 先验下的 add-one 平滑赞成比例（Laplace 继承法则，Wilson, 1927, p. 210），仅作平台内描述性辅助，不参与聚类与情感标注。平滑只缓解零票极端值，无法消除小样本偏差，因此代表评论排序改用 <strong data-page-node-id="qgOtLOcEFIrNUNKjhpcxaV">95% Wilson 置信区间下界</strong>（z = 1.96；Wilson, 1927, pp. 209–210）并要求总票数 ≥ 5：票数越少下界压得越低，避免「1 赞 0 踩」靠零踩挤进前列。关于低票评论有用性校准，Guo et al. (2021, pp. 247–248, 250, 256, 260) 指出投票不足（undervoting）会使单纯赞成比例在小票数下产生偏差（其 Amazon 数据中 91.7% 的评论票数不超过 10，72.8% 的投票集中在 8.3% 的高票评论），并提出 Beta 先验下的迭代贝叶斯概率（IBP）校准方法；本项目仅作主题级描述统计，不训练预测模型，故采用 Wilson 下限作轻量纠偏。</p>
+  <p class="sec-desc">表 1 与图 8 按主题先汇总总票数：<code>Weighted_Helpfulness_Ratio = (Σup + 1) / (Σup + Σdown + 2)</code>，<code>Downvote_Share = Σdown / (Σup + Σdown) × 100%</code>；与上文单条 <code>helpfulness_ratio</code> 同式但汇总层级不同，零票主题比率为 0.5、反对票占比记为空。</p>
+  <div data-page-node-id="WtqXpWK1F535lAGAEGoOvv" class="card" style="overflow-x:auto;margin-bottom:20px">
+    <h3 data-page-node-id="gOhYsdpHrjNWeFI1Sn57zT">表 1 · 各主题读者反馈统计 <small data-page-node-id="PPQiprIW53zQrHIrfLFEDc">Helpfulness &amp; Downvotes by Topic</small></h3>
+    <table data-page-node-id="TuTSmUirFWg3JfzcK8YVOu">
+      <thead data-page-node-id="o4KG4obDvIHNABDW8T9EgY"><tr data-page-node-id="5JdIS2LygUvShC2i371w8e">
+        <th data-page-node-id="W3ajKAWE6b02H371raL6Ft">Topic</th><th data-page-node-id="GH6B1oi7n5AxoLPJPH05nH">主题名称</th><th data-page-node-id="lPyR50H7AIBs2EqxhSuoPK" class="num">条数</th><th data-page-node-id="UYulBLRGXyY7ekjOFHZByq" class="num">赞成票</th><th data-page-node-id="a5pQ232K9WttJSt5ZVB98S" class="num">反对票</th>
+        <th data-page-node-id="8iHKyYR082XSR6iUWp0s5b" class="num">加权有用性比率</th><th data-page-node-id="2WuSdSJG6OFdsRM3wjFx6a" class="num">反对票占比 (%)</th>
       </tr></thead>
-      <tbody id="helpBody"></tbody>
+      <tbody data-page-node-id="rzKg05dDqpyubGVzhAWu4P" id="helpBody"></tbody>
     </table>
-    <div class="note"><b>关键观察：</b>Topic 2（审美体验与情感共鸣）情感上 94.2% 为正面，但反对票占比高达 65.8%、加权有用性仅 0.343；Topic 5（Agnes 与 William 关系）加权比率最高 (0.766)。可见「主题热度 / 情感倾向」与「读者认可度」并非同一维度。Excel 的 <code>Topic_Helpfulness</code> 表另附按主题总票数计算的 <code>Wilson_Lower_Bound</code>；比率不等同于评论质量，跨平台不作直接换算。</div>
+    <div data-page-node-id="AxIwberwMehLX6oIFNZulE" class="note"><b data-page-node-id="Q7JuWQ7DbzGCV4gVJNHprw">关键观察：</b>Topic 6（丧子与艺术升华）反对票占比最高 (48.7%)、加权有用性最低 (0.513)；在条数较多的主题中，Topic 2（节奏与观影感受）反对票占比最高 (46.0%)、加权有用性最低 (0.540)。Topic 5（Agnes 与 William 关系）加权比率最高 (0.739)、反对票占比最低 (26.0%)。可见「主题热度 / 情感倾向」与「读者认可度」并非同一维度。Excel 的 <code data-page-node-id="vL9DTwKnNDLk8S16LWbtgT" data-pnid-children="Wb5CnZeH4pltiJiHyF6brn">Topic_Helpfulness</code> 表另附按主题总票数计算的 <code data-page-node-id="6Jl2vVqtVgqqaDtFgf8SB5" data-pnid-children="o1UuBKbijeiqdr8KnbQxkg">Wilson_Lower_Bound</code>；比率不等同于评论质量，跨平台不作直接换算。</div>
+  </div>
+  <div data-page-node-id="lQMBcaXdLG6jfNBBxHcxdw" class="card" style="overflow-x:auto">
+    <h3 data-page-node-id="tWfi5uJWSqbMQD3BTeoPqE">图 8 · 各主题读者认可度与反对票占比 <small data-page-node-id="k8CYYFp6ecOpgFYiM6n6dn">Weighted Helpfulness - Downvote Share by Topic</small></h3>
+    <p data-page-node-id="n4eDyrhjJ2Y34aKtleYkt5" class="chart-sub">基于上表数据绘制：横轴为反对票占比（从左到右递减），纵轴为 Beta(1,1) 平滑加权有用性比率，气泡面积与主题评论条数成正比；越靠右上表示反对票越少、读者认可度越高，越靠左下表示争议越多、认可度越低。</p>
+    <svg data-page-node-id="DdTtl71PzPkdjFpTLASODJ" id="helpBubble" style="width:100%;height:auto;margin-top:6px"></svg>
+    <p data-page-node-id="Cnc9uWZyhDF2S6i44kIPFY" class="chart-sub" id="helpBubbleLegend" style="margin:8px 0 0"></p>
+    <div data-page-node-id="PCBwwdx0t2G8JsKFSQrv8R" class="note"><b data-page-node-id="Wp2BH5FCDwdj704InTHpyk">读法：</b>Topic 5 位于右上（反对票占比 26.0%、加权比率 0.739、38 条），读者认可度最高；Topic 6 位于左下（48.7%、0.513、16 条），争议最多、认可度最低；Topic 0、1、2 气泡最大（147 / 143 / 109 条），认可度居中偏下。</div>
   </div>
 </div></section>
 
-<section id="noise"><div class="wrap">
-  <h2>−1 噪声文档诊断 <span class="en">Noise Diagnostic</span></h2>
-  <p class="sec-desc"><code>topic = -1</code> 是 HDBSCAN 判定的低密度离群文档，不属于任何主题，并非程序错误。此处检验其是否在情感或篇幅上存在系统性偏差。</p>
-  <div class="card" style="overflow-x:auto">
-    <table>
-      <thead><tr><th>分组</th><th class="num">条数</th><th class="num">占比 (%)</th><th class="num">负面 (%)</th><th class="num">中性 (%)</th><th class="num">正面 (%)</th><th class="num">平均星级</th><th class="num">平均词数</th></tr></thead>
-      <tbody>
-        <tr><td>Topic −1 (noise)</td><td class="num">228</td><td class="num">25.6</td><td class="num">15.8</td><td class="num">23.2</td><td class="num">61.0</td><td class="num">7.17</td><td class="num">197.4</td></tr>
-        <tr><td>Assigned topics</td><td class="num">664</td><td class="num">74.4</td><td class="num">11.9</td><td class="num">23.6</td><td class="num">64.5</td><td class="num">7.57</td><td class="num">199.0</td></tr>
-        <tr><td>All reviews</td><td class="num">892</td><td class="num">100.0</td><td class="num">12.9</td><td class="num">23.5</td><td class="num">63.6</td><td class="num">7.47</td><td class="num">198.6</td></tr>
+<section data-page-node-id="DM69rzUYRtIrgZEOsqW3tU" id="noise"><div data-page-node-id="5GaL75pHhqMuo8enwXZtAb" class="wrap">
+  <h2 data-page-node-id="I1lYMxfNfGOUmqUTNOYA1c">−1 噪声文档诊断 <span data-page-node-id="x9RehbdDWsWLSr0Hfg8ZOJ" class="en">Noise Diagnostic</span></h2>
+  <p data-page-node-id="93ALnCBD60N33ZhLiPVazU" class="sec-desc"><code data-page-node-id="gXFb9jQms0E5wHOwhffChl" data-pnid-children="iW41j67KtazNoWKVyHJu7e">topic = -1</code> 是 HDBSCAN 判定的低密度离群文档，不属于任何主题，并非程序错误。此处检验其是否在情感或篇幅上存在系统性偏差。</p>
+  <div data-page-node-id="HnOOdPJhp7KrfFvUk0soEd" class="card" style="overflow-x:auto">
+    <h3 data-page-node-id="5A31rcyHuPJvtiyf4F1EGE">表 2 · 噪声组与已归类组对比 <small data-page-node-id="5FKUCLrx8SnBACWx08H4Ps">Noise Diagnostic</small></h3>
+    <table data-page-node-id="ZxtRvHdd1DXiMH2FnSVHHY">
+      <thead data-page-node-id="j8lpHiF7OjvHD80KiCFXm9"><tr data-page-node-id="RpHUOWCeFIwnehUNN20ITg"><th data-page-node-id="o1CjPolt400kCN0s4jzxlY">分组</th><th data-page-node-id="IVQVAZ92a7644zgPOlzewG" class="num">条数</th><th data-page-node-id="oxP2mDKaGOESVxGYf7kfPg" class="num">占比 (%)</th><th data-page-node-id="kxiXvbBT3yWuglGansJrdm" class="num">负面 (%)</th><th data-page-node-id="wfxzbUSSFNCk1XYldf2dHc" class="num">中性 (%)</th><th data-page-node-id="B64Qywvg4C280D7GN7YpjZ" class="num">正面 (%)</th><th data-page-node-id="kKw7qkP3n3e7JNvFl2qwZp" class="num">平均星级</th><th data-page-node-id="jSzbcbTj30fXgnIqfAbPph" class="num">平均词数</th></tr></thead>
+      <tbody data-page-node-id="aVyKmKAC6vZBFwzKZzDuNT">
+        <tr data-page-node-id="BWSgNgsCuiHyqBvo1I6d3X"><td data-page-node-id="3EuBcYah6LkGG6Yb9FoAzl">Topic −1 (noise)</td><td data-page-node-id="MAn3U2zUMz0seZcazaTfm6" class="num">328</td><td data-page-node-id="Y0HinI2dG9LOsD4Lhbp75D" class="num">35.1</td><td data-page-node-id="sAA4qJG9mk28TaWdHPdWFA" class="num">18</td><td data-page-node-id="dAKuCmPi8JPIuSlCoXnc07" class="num">13.1</td><td data-page-node-id="iiJj68QvLVAI7hvgNEAyCG" class="num">68.9</td><td data-page-node-id="E6hjztnAp1UqcJ7wswq3PK" class="num">7.39</td><td data-page-node-id="vSVvPlngxTiVDSA9zFCBNC" class="num">198.4</td></tr>
+        <tr data-page-node-id="Qx8ED9iLDmJddzR15cLRHT"><td data-page-node-id="tekr5B15JjgQoX4tOAEnof">Assigned topics</td><td data-page-node-id="eLStnxCraGP8HjpnSrPH3o" class="num">606</td><td data-page-node-id="1DyJsC3tPM7yjOyRfu5zxf" class="num">64.9</td><td data-page-node-id="ZiAvG5rzXbGP7sfDzOaEgx" class="num">15.5</td><td data-page-node-id="UIlc5pFPInu49EGNMFBqMg" class="num">16.8</td><td data-page-node-id="slEDVkkf9f9Je2n0CGboqB" class="num">67.7</td><td data-page-node-id="8DqLhU6dmAZwp8bXANfeyJ" class="num">7.51</td><td data-page-node-id="FGsIUd3kLKYpwKSVtdxzEx" class="num">193.5</td></tr>
+        <tr data-page-node-id="OLgbNTgLd52OgEEbaYSNn1"><td data-page-node-id="ZlXmnCErJXWkynEKIBdVhE">All reviews</td><td data-page-node-id="59pQakZGX1tNn23TXcJhNK" class="num">934</td><td data-page-node-id="hHHoEEmyCPGR5jVA6IXY4N" class="num">100</td><td data-page-node-id="NxD3TCh1oJDCsIidJdPsCi" class="num">16.4</td><td data-page-node-id="MWUoMWcOL329KFPEDrFpGT" class="num">15.5</td><td data-page-node-id="k2xgXwCiDQlC3AkFCaazvt" class="num">68.1</td><td data-page-node-id="9pwFqvVP5fCuvScFsvPfDW" class="num">7.47</td><td data-page-node-id="WDXItaB0VZsIJ94WdSBvAP" class="num">195.2</td></tr>
       </tbody>
     </table>
-    <div class="note">噪声组与已归类组的正面比例相差 3.5 个百分点、平均星级相差 0.40、平均词数几乎一致，未见系统性情感或篇幅偏差。保留 <code>−1</code> 而不强制归簇，是为了避免把低密度评论硬塞进不匹配的议题。</div>
+    <div data-page-node-id="vILnfWBCf2XwqWGYe4avpZ" class="note">噪声组与已归类组的正面比例相差 1.2 个百分点、平均星级相差 0.12、平均词数相差 4.9 词，三分类分布与篇幅接近，未见系统性偏差；平均星级仅基于 892 条有星评论计算。保留 <code data-page-node-id="3h3Fpg7Bgj4mAasdDZRALo" data-pnid-children="2dVgGfqCkzoed2T4D2nAm1">−1</code> 而不强制归簇，是为了避免把低密度评论硬塞进不匹配的议题。</div>
   </div>
 </div></section>
 
-<section id="consistency"><div class="wrap">
-  <h2>星级—文本情感一致性诊断 <span class="en">Star vs. Text Sentiment</span></h2>
-  <p class="sec-desc">星级衡量的是观众对影片的「整体评价」，文本则常同时包含对表演、节奏、摄影等维度的局部判断，二者并不必然一致（Borgholt et al., 2015）。本版以规则型情感工具 VADER（Hutto &amp; Gilbert, 2014, pp. 216, 224；<code>compound</code> 按 ±0.05 分档）对全文独立打分做初步诊断，不改动主结果。结果显示该方法在本语料上效果不理想，后续计划改用人工标注。</p>
-  <div class="card" style="overflow-x:auto">
-    <table>
-      <thead><tr><th>星级分组</th><th class="num">条数</th><th class="num">VADER 负面 (%)</th><th class="num">VADER 中性 (%)</th><th class="num">VADER 正面 (%)</th><th class="num">一致率 (%)</th><th class="num">冲突率 (%)</th></tr></thead>
-      <tbody>
-        <tr><td>Negative (1–3)</td><td class="num">115</td><td class="num">51.3</td><td class="num">0.0</td><td class="num">48.7</td><td class="num">51.3</td><td class="num">48.7</td></tr>
-        <tr><td>Neutral (4–7)</td><td class="num">210</td><td class="num">25.2</td><td class="num">0.0</td><td class="num">74.8</td><td class="num">0.0</td><td class="num">100.0</td></tr>
-        <tr><td>Positive (8–10)</td><td class="num">567</td><td class="num">16.9</td><td class="num">0.5</td><td class="num">82.5</td><td class="num">82.5</td><td class="num">17.5</td></tr>
-        <tr style="background:#f4f1ea"><td><b>Positive &amp; Negative stars</b></td><td class="num"><b>682</b></td><td class="num">22.7</td><td class="num">0.4</td><td class="num">76.8</td><td class="num"><b>77.3</b></td><td class="num"><b>22.7</b></td></tr>
-        <tr><td>All reviews</td><td class="num">892</td><td class="num">23.3</td><td class="num">0.3</td><td class="num">76.3</td><td class="num">59.1</td><td class="num">40.9</td></tr>
-      </tbody>
-    </table>
-    <div class="note"><b>效果不理想及原因：</b>两极子集（682 条）一致率为 <b>77.3%</b>，但 Negative (1–3 星) 仅 51.3%（冲突 48.7%）、Neutral (4–7 星) 0%、全体 59.1%。主要原因有三：① VADER 词典把 <code>grief / devastating / heartbreaking / tragic / death</code> 等悲剧题材词判负，而观众给 8–10 星恰因「被打动」，冲突样例 <code>compound</code> 多在 −0.996～−0.999；② 1–3 星差评常含局部表扬或反讽（如 <code>Good grief</code>、<code>Ridiculously overrated but watchable</code>），被判为正（<code>compound</code> 达 +0.973～+0.996）；③ VADER 面向社交媒体短文本，在约 200 词的长影评上极少给出 Neutral 档（全体仅 0.3%），实际退化为正负二分类，4–7 星组必然难以对齐。冲突样例的 <code>compound</code> 多为极端值，调整 ±0.05 阈值无法改善。因此本版仅将其作为代理标签边界的初步说明，<b>不据此修改星级分箱或主模型参数</b>，典型冲突样例见 Excel 的 <code>Conflict_Examples</code> 工作表。</div>
-    <div class="note"><b>后续计划 / Future work：</b>已按星级三档均衡分层（Negative 33 / Neutral 33 / Positive 34）抽取 100 条盲判样本，保存于 <code>manual_annotation_100.xlsx</code> 的 <code>Blind_100</code>（不含星级、主题与 VADER，供独立判读）与 <code>Key_100</code>（揭晓答案）工作表。待人工标注完成后，计算按总体权重加权的一致率与 Cohen's κ，再决定是否移除 VADER 相关代码与工作表；若后续加入其他平台语料，将同步重评情感标签口径与主题结构。</div>
+<section data-page-node-id="dAyr286vmhsemSVAe0CwTI" id="star-distribution"><div data-page-node-id="WjfDsvqQxT1402MhP1eu6g" class="wrap">
+  <h2 data-page-node-id="bhIB2cKK8Z78IEFZx3BQcX">星级-VADER 分布 <span data-page-node-id="f01BMmwzdQYtVWBXW8kyhl" class="en">Star Rating-VADER</span></h2>
+  <p data-page-node-id="KYbNBwvIXtSTkJCBgb70oJ" class="sec-desc">以 IMDb 1–10 星分值（不三分）为序数参照，观察句级 <code data-page-node-id="nbDhxFpyx0iVvzmsOA9256" data-pnid-children="oanWpRlwaweTXB1VUVMTp6">compound</code> 与 VADER 三分类的分布趋势。42 条无星评论在数值统计中保留缺失（<code data-page-node-id="ZK3qN37Wzrq127Q6RHb9SS" data-pnid-children="FdiCBXBNW8uGaU8SVouEly">NaN</code>），不填 0 或 −1；图 9、图 10 均基于 892 条有星评论。逐分明细见 Excel 的 <code data-page-node-id="ImBjwWlReo4Dlwdu22osS4" data-pnid-children="B5CQLF5s62svuuNzpHZIWI">Star_Distribution</code> 工作表。</p>
+  <div data-page-node-id="O092KUIcGPrkp79gywJaFE" class="card" style="overflow-x:auto">
+    <h3 data-page-node-id="kdjhl70XOjBBiCIEOBUlTN">图 9 · 各星级情感构成与平均 compound <small data-page-node-id="sCYR3wAgwCDgGyckP6euVn">by Star Rating, 1–10</small></h3>
+    <p data-page-node-id="PkXtnHEUn2bdtlpLzmqN04" class="chart-sub">横轴 1–10 星；堆叠柱为各星内部 VADER 三分类占比（左轴，灰字），蓝色折线为该星平均句级 compound（右轴），柱下 n 为该星评论数。</p>
+    <svg data-page-node-id="gSNUh8ATVSYxk7px3LUPBK" id="starChartA" style="width:100%;height:auto;margin-top:6px"></svg>
+    <div data-page-node-id="8R1r2M6QCPJuz6pVbviJ3V" class="note"><b data-page-node-id="TAQJghORlpw7nCiRU6dBr1">读法：</b>1 星评论中 VADER 判负面 68.4%，10 星判正面 77.1%、负面仅 7.8%；平均 compound 从 −0.102 升至 +0.233。VADER 判定的是文本情绪基调，星级是作者评分，悲情题材的悲伤措辞与高星好评并不矛盾。</div>
+  </div>
+  <div data-page-node-id="IbhJGhAWZ1cPuT3m3ZJX46" class="card" style="overflow-x:auto;margin-top:20px">
+    <h3 data-page-node-id="G2dNtI4rJHEwYR5xqJF4Aq">图 10 · 各情感类别的星级均值与中位数 <small data-page-node-id="uq4CvizYmIE1zMCauBJSxd">Mean &amp; Median Star Rating by Class</small></h3>
+    <p data-page-node-id="CSqSQgEf1sz0vNBCQJoG5S" class="chart-sub">按 VADER 三分类汇总有星评论的原始星级；柱顶数字为均值，虚线与菱形为中位数。</p>
+    <svg data-page-node-id="GkNfEkYWYRLa8lzoi04We8" id="starChartB" style="width:100%;height:auto;margin-top:6px"></svg>
+    <div data-page-node-id="DUtgs7apbe60YObbuDe0YO" class="note"><b data-page-node-id="oZSgpZGs6c57KsY2DyBZdQ">收敛趋势：</b>有星 892 条上，星级与句级 <code data-page-node-id="HtaSftCzhchA0hQL1pKXEO" data-pnid-children="W0jhs75tHkbDqDO1CvX8X1">compound</code> 的 Spearman ρ = 0.391（p = 5.83e−34）、Pearson r = 0.423；VADER 判 Negative / Neutral / Positive 三组的平均星级依次为 5.39 / 7.09 / 8.05（中位数 5 / 8 / 9），平均 compound 依次为 −0.165 / 0.003 / 0.266。</div>
   </div>
 </div></section>
 
-<section id="reproduce"><div class="wrap">
-  <h2>复现与输出 <span class="en">Reproducibility</span></h2>
-  <p class="sec-desc">仓库仅含代码、<code>userdict.txt</code> 与 <code>stopwords.txt</code> 两个词典、依赖与文档；原始 CSV、词向量与结果文件依 <code>.gitignore</code> 保留在本地，不随代码公开分发。完整说明见 <code>README.md</code>。</p>
-  <div class="grid2">
-    <div class="card">
-      <h3>关键超参数 <small>Hyperparameters</small></h3>
-      <table>
-        <tbody>
-          <tr><td>Embedding</td><td><code>all-MiniLM-L6-v2</code> (384d)</td></tr>
-          <tr><td>UMAP</td><td><code>n_neighbors=15, n_components=5, min_dist=0.0, metric='cosine', random_state=42</code></td></tr>
-          <tr><td>HDBSCAN</td><td><code>min_cluster_size=10, cluster_selection_method='eom', prediction_data=True</code></td></tr>
-          <tr><td>Topic reduction</td><td><code>nr_topics=8</code> → 7 个可用主题</td></tr>
-          <tr><td>Vectorizer</td><td>337 停用词（sklearn 314 + <code>stopwords.txt</code> 23）、<code>ngram_range=(1,2)</code>、<code>min_df=2</code></td></tr>
-          <tr><td>可用主题阈值</td><td><code>USABLE_MIN_DOCS=20</code></td></tr>
+<section data-page-node-id="jD7Kn0bX2n5TN1DzeHg0Cy" id="reproduce"><div data-page-node-id="Ldtqjq9HgC83QDoO1Vd55w" class="wrap">
+  <h2 data-page-node-id="sgvQ7O8h8SdmlHwpszlKdR">复现与输出 <span data-page-node-id="YqwkU890Vr0Lg4kyWeB2Qp" class="en">Reproducibility</span></h2>
+  <p data-page-node-id="IeJ8pOZXSM4Wb8fIOs0jBP" class="sec-desc">仓库仅含代码、<code data-page-node-id="Gi0o6gQjIzMz6Nn2PwffHF" data-pnid-children="rHvRvXgGzBd0fAcfaUAarj">userdict.txt</code> 与 <code data-page-node-id="IXgIsP1PIBcWZ6fXulCW8j" data-pnid-children="BKFIXctTmawkCAI62yEcua">stopwords.txt</code> 两个词典、依赖与文档；原始 CSV、词向量与结果文件依 <code data-page-node-id="nUKE6gFL5ymA6sXbm3E0Kt" data-pnid-children="gUS0DsG8gzLKYRwEdSsxn1">.gitignore</code> 保留在本地，不随代码公开分发。完整说明见 <code data-page-node-id="AVaqVkZVbBAv3eJwmGRTgq" data-pnid-children="CKGnV79E9XJHQbHUhK2CFW">README.md</code>。</p>
+  <div data-page-node-id="bd3tT3gKHflu7c2hcd6Chy" class="grid2">
+    <div data-page-node-id="1BzIgiJURAVG6SLkEcX29E" class="card">
+      <h3 data-page-node-id="ciCvh70qdeVZZ5rQjwEK5q">表 3 · 关键超参数 <small data-page-node-id="AJGMwdHmsom2G5XuwFL1nq">Hyperparameters</small></h3>
+      <table data-page-node-id="HXsRpwS20b47KfFugGGG7T">
+        <tbody data-page-node-id="wjCitIbVPdf8gGZ2Rp9x7c">
+          <tr data-page-node-id="6k9VOkt33FoQAj2gpiAOMO"><td data-page-node-id="XYem5tKpyBWQRCYH8b4DPD">Embedding</td><td data-page-node-id="4P8CWV4skSjCThpWnTjdDA"><code data-page-node-id="10YTagFwqbjA9vYCfpyBnt" data-pnid-children="2xf6qB9iQYhJeeqPPktBGu">all-MiniLM-L6-v2</code> (384d)</td></tr>
+          <tr data-page-node-id="HSEtFiFBY9KKhdR7dAtwC0"><td data-page-node-id="37NLGaFxHIvH3XA7LjRBbo">UMAP</td><td data-page-node-id="x1I5bUhIOaOuQqAbJ7Bp3H"><code data-page-node-id="0ZVisQ2k7JopjVv4JmLIQi" data-pnid-children="WgfVbQK4iV1dGCcjFE9bdC">n_neighbors=15, n_components=5, min_dist=0.0, metric='cosine', random_state=42</code></td></tr>
+          <tr data-page-node-id="XKbTCehiOQC1SozwOlbJZt"><td data-page-node-id="1JDFxoMJgyfr60krwHtIz1">HDBSCAN</td><td data-page-node-id="Md6QGjlLGaZksHdze3sdQN"><code data-page-node-id="G0scljtcUTiK2xeMAlOGXV" data-pnid-children="9hNv17dlAJ0xu3pkkZg8be">min_cluster_size=10, cluster_selection_method='eom', prediction_data=True</code></td></tr>
+          <tr data-page-node-id="7uYFAXDSh4dqlDuWA8N7lT"><td data-page-node-id="BpnFRKeTdOPTxCnDMiY50B">Sentiment label</td><td data-page-node-id="LNkwXQ2ZBEPAlyj80rUEzC"><code data-page-node-id="apCRJ7mEgpmPbgJe6i74MA" data-pnid-children="mYDrTS2e1gVWlW0LhMT9wr">NLTK 切句 + VADER 句级 compound 均值 ±0.05</code>（主标签，星级作对照）</td></tr>
+          <tr data-page-node-id="ATVi4HNrlZE3Grrwj1C21y"><td data-page-node-id="xEYTkYvoksFP6Ayq1En6pT">Topic reduction</td><td data-page-node-id="csXmpITnmagQWG43UxXitf"><code data-page-node-id="ggJXCUalTbnccQpzm2IjDz" data-pnid-children="gzvRPQaU5tCVFmkbjGMlnB">nr_topics=8</code> → 7 个主题</td></tr>
+          <tr data-page-node-id="SFlwe41xFzW3TgnhMGXDID"><td data-page-node-id="Pmp4JRnpYZUUEIN064eHvh">Vectorizer</td><td data-page-node-id="xOyewtnJyO09JuXwOBK8BN">337 停用词（sklearn 314 + <code data-page-node-id="NjYTzXALHqgIwPCNyONHwV" data-pnid-children="PVglCdgAcZ26ISfCvuLFbA">stopwords.txt</code> 23）、<code data-page-node-id="ZeaMOX9kz2CDxBhFghSuCL" data-pnid-children="jL41Q5e879Qyp3Ak4EZZ2H">ngram_range=(1,2)</code>、<code data-page-node-id="G4MnwtaKBvGhsZENB0N6Um" data-pnid-children="Xp3bb15Ieyzy9NAEqUFkpR">min_df=2</code></td></tr>
         </tbody>
       </table>
     </div>
-    <div class="card">
-      <h3>运行方式 <small>Python 3.8 / bertopic 0.16.4</small></h3>
-<pre><code>conda create -n bertopic_env python=3.8 -y
+    <div data-page-node-id="0tdYbhQ3M6qOUVGjzDZBwP" class="card">
+      <h3 data-page-node-id="aypM1KQEXb8b7i8LgdHc7A">运行方式 <small data-page-node-id="8DBVPRNVrXpcq5OSCX8Von">Python 3.8 / bertopic 0.16.4</small></h3>
+<pre data-page-node-id="njrLYwRi6LLlqma74DrNJq"><code data-page-node-id="JgZrZLKpI9Xjvh9BMoJEsX" data-pnid-children="2TgAJfGYzj1UQtg8vdKzKr">conda create -n bertopic_env python=3.8 -y
 conda activate bertopic_env
 pip install -r requirements.txt
 python hamnet_bertopic_pipeline.py</code></pre>
-      <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0">国内网络默认使用 <code>HF_ENDPOINT=https://hf-mirror.com</code>。若 <code>data/embeddings.npy</code> 与 <code>data/metadata.csv</code> 存在且与语料 id 对齐，会复用已有词向量。</p>
-      <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">结果输出至 <code>results/imdb/hamnet_results.xlsx</code>（8 张工作表，含 <code>Sentiment_Consistency</code> 与 <code>Conflict_Examples</code>）、<code>clustering_results.csv</code>、<code>images/</code> 及 <code>html/</code> 交互图。</p>
+      <p data-page-node-id="HSZ9dD5MfXIJerY7H5P0Lx" style="font-size:12.5px;color:var(--muted);margin:12px 0 0">国内网络默认使用 <code data-page-node-id="AMsfaCqNZnWnwsn8opvaJZ" data-pnid-children="ThHZMfxMwyCyD4hZB41v2X">HF_ENDPOINT=https://hf-mirror.com</code>。若 <code data-page-node-id="zNTU9fNBR8S8St1HtyBf6t" data-pnid-children="LNG3JrsUqXVvIJPFPDub8p">data/embeddings.npy</code> 与 <code data-page-node-id="Vs5mYWjmYKCILZH2u4k4r3" data-pnid-children="WdU8XdxKhFyQGXK4eKaxqj">data/metadata.csv</code> 存在且与语料 id 对齐，会复用已有词向量。</p>
+      <p data-page-node-id="kRme7guYykyFQLuFtycOaS" style="font-size:12.5px;color:var(--muted);margin:10px 0 0">结果输出至 <code data-page-node-id="56ZpoKXz7kqbcRjoPkl51r" data-pnid-children="LFQBlyvMf8XaCIZMBbUL7z">results/imdb/hamnet_results.xlsx</code>（8 张工作表，含 <code data-page-node-id="Fm8KfgUvNMFhRNwNLMoXMB" data-pnid-children="YDpxp2DIp3TT3mrDMMcf8F">Star_Distribution</code> 与 <code data-page-node-id="m8dDtpt6nGlHSVQyuSq9rL" data-pnid-children="cMOzw0S7ciMYABpHAtdXMf">Disagreement_Examples</code>）、<code data-page-node-id="JyDKbWKUDlpOrBGRLxqeYo" data-pnid-children="VsAW3VO7pNGpn8azf4GG6n">clustering_results.csv</code>、<code data-page-node-id="a5KiPIHIDqNBqdPFKAFvKg" data-pnid-children="2zKi3DvA5PBSej4zMAhVjO">images/</code> 及 <code data-page-node-id="y8B4blDb5hFCDb41r7rJYu" data-pnid-children="rFBzCND9nRzoCIJCsAY6lE">html/</code> 交互图。</p>
     </div>
   </div>
 </div></section>
 
-<section id="refs"><div class="wrap">
-  <h2>参考文献 <span class="en">References</span></h2>
-  <p class="sec-desc">以下条目按 APA 7th 格式列出；文中方法口径与阈值依据见 README.md。</p>
-  <ol class="refs">
-    <li>Borgholt, L., Simonsen, P., &amp; Hovy, D. (2015). The rating game: Sentiment rating reproducibility from text. In <em>Proceedings of the 2015 Conference on Empirical Methods in Natural Language Processing</em> (pp. 2527–2532). Association for Computational Linguistics. https://doi.org/10.18653/v1/D15-1301</li>
-    <li>Grootendorst, M. (2022). BERTopic: Neural topic modeling with a class-based TF-IDF procedure. arXiv. https://doi.org/10.48550/arXiv.2203.05794</li>
-    <li>Guo, X., Chen, G., Wang, C., Wei, Q., &amp; Zhang, Z. (2021). Calibration of voting-based helpfulness measurement for online reviews: An iterative Bayesian probability approach. <em>INFORMS Journal on Computing, 33</em>(1), 246–261. https://doi.org/10.1287/ijoc.2019.0951</li>
-    <li>Hutto, C. J., &amp; Gilbert, E. (2014). VADER: A parsimonious rule-based model for sentiment analysis of social media text. In <em>Proceedings of the 8th International Conference on Web and Social Media (ICWSM)</em> (Vol. 8, No. 1, pp. 216–225). AAAI. https://doi.org/10.1609/icwsm.v8i1.14550</li>
-    <li>Joyce, B., &amp; Deng, J. (2019). Sentiment analysis using Naive Bayes approach with weighted reviews — A case study. In <em>2019 IEEE Global Communications Conference (GLOBECOM)</em> (pp. 1–6). IEEE. https://doi.org/10.1109/GLOCOM38437.2019.9013588</li>
-    <li>Kim, M.-S., Lim, B.-Y., Shin, H.-S., &amp; Kwon, H.-Y. (2020). Historical credibility for movie reviews and its application to weakly supervised classification. arXiv. https://doi.org/10.48550/arXiv.2010.05025</li>
-    <li>Maas, A. L., Daly, R. E., Pham, P. T., Huang, D., Ng, A. Y., &amp; Potts, C. (2011). Learning word vectors for sentiment analysis. In <em>Proceedings of the 49th Annual Meeting of the Association for Computational Linguistics: Human Language Technologies</em> (pp. 142–150). Association for Computational Linguistics.</li>
-    <li>Pang, B., &amp; Lee, L. (2005). Seeing stars: Exploiting class relationships for sentiment categorization with respect to rating scales. In <em>Proceedings of the 43rd Annual Meeting of the Association for Computational Linguistics (ACL'05)</em> (pp. 115–124). Association for Computational Linguistics. https://doi.org/10.3115/1219840.1219855</li>
-    <li>Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. <em>Journal of the American Statistical Association, 22</em>(158), 209–212. https://doi.org/10.1080/01621459.1927.10502953</li>
-    <li>Zhang, K., Cheng, Y., Liao, W.-K., &amp; Choudhary, A. (2011). Mining millions of reviews: A technique to rank products based on importance of reviews. In <em>Proceedings of the 13th International Conference on Electronic Commerce</em> (ICEC '11, Article 12, pp. 1–8). Association for Computing Machinery. https://doi.org/10.1145/2378104.2378116</li>
+<section data-page-node-id="snBb02DFEhXvdRQUU5AdXF" id="refs"><div data-page-node-id="P57CD3e2fiSAxG0e8aQNuq" class="wrap">
+  <h2 data-page-node-id="KTiJxDLwFDh0WeLICWfrfp">参考文献 <span data-page-node-id="3xvEVvMEAFR8MIaWxhVDhb" class="en">References</span></h2>
+  <p data-page-node-id="LAi6IX2CX9U8CIF2evqxz3" class="sec-desc">以下条目按 APA 7th 格式列出；文中方法口径与阈值依据见 README.md。</p>
+  <ol data-page-node-id="rSmCM5LXjwr0rywTFDCRM6" class="refs">
+    <li data-page-node-id="dN28ABQZ1xSWtU0RWm6jvz">Borgholt, L., Simonsen, P., &amp; Hovy, D. (2015). The rating game: Sentiment rating reproducibility from text. In <em data-page-node-id="kR1TxlV8EweGXoYPSD1wPR">Proceedings of the 2015 Conference on Empirical Methods in Natural Language Processing</em> (pp. 2527–2532). Association for Computational Linguistics. https://doi.org/10.18653/v1/D15-1301</li>
+    <li data-page-node-id="X7apjkWlz2JNaCfqKiEHKc">Guo, X., Chen, G., Wang, C., Wei, Q., &amp; Zhang, Z. (2021). Calibration of voting-based helpfulness measurement for online reviews: An iterative Bayesian probability approach. <em data-page-node-id="eLtGldIPy4qJxDVByo1lJB">INFORMS Journal on Computing, 33</em>(1), 246–261. https://doi.org/10.1287/ijoc.2019.0951</li>
+    <li data-page-node-id="B56wQGzggKnGR8eE7LmUcz">Hutto, C. J., &amp; Gilbert, E. (2014). VADER: A parsimonious rule-based model for sentiment analysis of social media text. <em data-page-node-id="oZUiO8ke1UDzgfOMGoE3bX">Proceedings of the International AAAI Conference on Web and Social Media, 8</em>(1), 216–225. https://doi.org/10.1609/icwsm.v8i1.14550</li>
+    <li data-page-node-id="nW7JV9KYj1b02N3XJoTg11">Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. <em data-page-node-id="8m4Sxgl52icduPChH825Ex">Journal of the American Statistical Association, 22</em>(158), 209–212. https://doi.org/10.1080/01621459.1927.10502953</li>
   </ol>
 </div></section>
 
-<footer><div class="wrap">Hamnet × BERTopic · 892 IMDb English user reviews · Static showcase generated from <code>results/imdb/hamnet_results.xlsx</code></div></footer>
-<div class="tip" id="tip"></div>
+<footer data-page-node-id="H0x5AUkqXPZ7e5HVskkExe"><div data-page-node-id="Y0Z8Um2RCewHKNSohTTkMs" class="wrap">Hamnet - BERTopic · 934 IMDb English user reviews · Static showcase generated from <code data-page-node-id="oEXuGu3Lf9cqFMCcK1i7ii" data-pnid-children="VcCDjGQwO3DxDf3ZGyBxPL">results/imdb/hamnet_results.xlsx</code><br data-page-node-id="rAMvvNjbNeZYhUd3syn6Gs"><br data-page-node-id="InFdV2RDrZvqnzPsmH8ukh">GitHub Pages / 在线展示页：<a data-page-node-id="WEjCV649xMCPGpPj4xQFaS" href="https://suki4700.github.io/BERTopic_IMDb_Hamnet/" target="_blank" rel="noopener noreferrer">https://suki4700.github.io/BERTopic_IMDb_Hamnet/</a> &nbsp;·&nbsp; GitHub Repository / 代码仓库：<a data-page-node-id="plzxTIZK3h8Fs3h65oGidc" href="https://github.com/suki4700/BERTopic_IMDb_Hamnet" target="_blank" rel="noopener noreferrer">https://github.com/suki4700/BERTopic_IMDb_Hamnet</a></div></footer>
+<div data-page-node-id="GSkUgt4VKt3CASTuNDosmY" class="tip" id="tip"></div>
 
-<script>
+<script data-page-node-id="5EEILYDBBXOqFrUNYSFWH1" data-pnid-children="mPJ2Dp7x0KfRfyBAodoPdc">
 const TOPICS = [
-  {id:0, name:"Overall Evaluation & Core Narrative", zh:"整体评价与核心叙事", n:341, neg:7.0, neu:27.0, pos:66.0,
-   kw:["hamnet","agnes","grief","emotional","story","hamlet","shakespeare","life","love","performance"], up:3047, down:1979, wr:0.606, ds:39.4},
-  {id:1, name:"Shakespearean Text & Hamlet Intertextuality", zh:"莎士比亚文本与《哈姆雷特》互文", n:103, neg:19.4, neu:34.0, pos:46.6,
-   kw:["hamlet","shakespeare","story","acting","time","life","good","know","play","grief"], up:1590, down:925, wr:0.632, ds:36.8},
-  {id:2, name:"Aesthetic Experience & Emotional Resonance", zh:"审美体验与情感共鸣", n:69, neg:1.4, neu:4.3, pos:94.2,
-   kw:["story","beautiful","acting","emotions","powerful","masterpiece","i've","experience","time","characters"], up:136, down:262, wr:0.343, ds:65.8},
-  {id:3, name:"Acting & Jessie Buckley's Performance", zh:"表演与 Jessie Buckley 的演绎", n:62, neg:9.7, neu:12.9, pos:77.4,
-   kw:["jessie_buckley","beautiful","great","incredible","performance","amazing","scene","best","story","paul_mescal"], up:958, down:510, wr:0.652, ds:34.7},
-  {id:4, name:"Pacing & Narrative Criticism", zh:"节奏拖沓与叙事批评", n:37, neg:64.9, neu:29.7, pos:5.4,
-   kw:["boring","bad","hours","time","plot","story","acting","slow","seen","end"], up:712, down:471, wr:0.602, ds:39.8},
-  {id:5, name:"Agnes & William: Character Relationship", zh:"Agnes 与 William 的人物关系", n:29, neg:13.8, neu:20.7, pos:65.5,
-   kw:["agnes","william","story","grief","scene","characters","book","character","acting","love"], up:539, down:164, wr:0.766, ds:23.3},
-  {id:6, name:"Grief, Death & Artistic Sublimation", zh:"丧子之痛与艺术升华", n:23, neg:0.0, neu:8.7, pos:91.3,
-   kw:["pain","grief","art","agnes","death","william","cinema","child","story","love"], up:84, down:88, wr:0.489, ds:51.2}
+  {id:0, name:"Overall Evaluation & Emotional Response", zh:"整体评价", n:147, neg:11.6, neu:13.6, pos:74.8,
+   kw:["hamnet", "emotional", "story", "grief", "best", "performance", "love", "jessie_buckley", "acting", "way"], up:1252, down:823, wr:0.603, ds:39.7},
+  {id:1, name:"Agnes, Hamlet & Family Grief", zh:"人物与哀悼", n:143, neg:16.8, neu:18.9, pos:64.3,
+   kw:["hamnet", "agnes", "hamlet", "shakespeare", "grief", "life", "play", "emotional", "story", "william_shakespeare"], up:1073, down:795, wr:0.574, ds:42.6},
+  {id:2, name:"Pacing, Reception & Emotional Impact", zh:"节奏与观影感受", n:109, neg:20.2, neu:16.5, pos:63.3,
+   kw:["story", "acting", "time", "seen", "characters", "beautiful", "boring", "bad", "end", "cinema"], up:911, down:776, wr:0.54, ds:46},
+  {id:3, name:"Shakespearean Text & Theatrical Adaptation", zh:"莎剧文本", n:99, neg:14.1, neu:21.2, pos:64.6,
+   kw:["shakespeare", "hamlet", "story", "acting", "time", "good", "grief", "life", "shakespeare's", "play"], up:1562, down:907, wr:0.633, ds:36.7},
+  {id:4, name:"Acting & Jessie Buckley's Performance", zh:"表演 / Buckley", n:54, neg:1.9, neu:9.3, pos:88.9,
+   kw:["jessie_buckley", "beautiful", "great", "incredible", "amazing", "scene", "performance", "best", "story", "i'm"], up:917, down:470, wr:0.661, ds:33.9},
+  {id:5, name:"Agnes & William: Family, Grief & Relationship", zh:"人物关系", n:38, neg:28.9, neu:13.2, pos:57.9,
+   kw:["agnes", "william", "grief", "pain", "life", "story", "children", "family", "characters", "love"], up:563, down:198, wr:0.739, ds:26},
+  {id:6, name:"Grief, Death & Artistic Sublimation", zh:"丧子与升华", n:16, neg:31.2, neu:37.5, pos:31.2,
+   kw:["child", "art", "death", "cinema", "grief", "story", "performance", "pain", "yes", "nice"], up:78, down:74, wr:0.513, ds:48.7}
 ];
 const tip = document.getElementById('tip');
 function showTip(e, text){ tip.textContent = text; tip.style.opacity = 1; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 34) + 'px'; }
@@ -354,11 +363,11 @@ TOPICS.forEach(t => {
 });
 
 // donut
-const sentiment = [{k:'Positive', v:567, c:'#4b8b6b'}, {k:'Neutral', v:210, c:'#d6a354'}, {k:'Negative', v:115, c:'#c25d5d'}];
+const sentiment = [{k:'Positive', v:636, c:'#4b8b6b'}, {k:'Neutral', v:145, c:'#d6a354'}, {k:'Negative', v:153, c:'#c25d5d'}];
 const svg = document.getElementById('donut');
 let start = -Math.PI / 2;
 sentiment.forEach(s => {
-  const end = start + (s.v / 892) * Math.PI * 2;
+  const end = start + (s.v / 934) * Math.PI * 2;
   const r = 62, cx = 85, cy = 85;
   const x1 = cx + r*Math.cos(start), y1 = cy + r*Math.sin(start);
   const x2 = cx + r*Math.cos(end),   y2 = cy + r*Math.sin(end);
@@ -368,26 +377,26 @@ sentiment.forEach(s => {
   p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', s.c);
   p.setAttribute('stroke-width', '24'); p.setAttribute('stroke-linecap', 'butt');
   const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-  title.textContent = `${s.k}: ${s.v} (${(s.v/892*100).toFixed(1)}%)`;
+  title.textContent = `${s.k}: ${s.v} (${(s.v/934*100).toFixed(1)}%)`;
   p.appendChild(title); svg.appendChild(p);
   start = end;
 });
 const centerText = document.createElementNS('http://www.w3.org/2000/svg','text');
 centerText.setAttribute('x','85'); centerText.setAttribute('y','82'); centerText.setAttribute('text-anchor','middle');
 centerText.setAttribute('font-size','22'); centerText.setAttribute('font-weight','700'); centerText.setAttribute('fill','#1e2430');
-centerText.textContent = '892'; svg.appendChild(centerText);
+centerText.textContent = '934'; svg.appendChild(centerText);
 const centerSub = document.createElementNS('http://www.w3.org/2000/svg','text');
 centerSub.setAttribute('x','85'); centerSub.setAttribute('y','100'); centerSub.setAttribute('text-anchor','middle');
 centerSub.setAttribute('font-size','11'); centerSub.setAttribute('fill','#5d6675');
 centerSub.textContent = 'reviews'; svg.appendChild(centerSub);
 document.getElementById('donutLegend').innerHTML = sentiment.map(s =>
-  `<div><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${s.c};margin-right:7px"></i>${s.k}</span><b>${s.v} · ${(s.v/892*100).toFixed(1)}%</b></div>`
+  `<div><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${s.c};margin-right:7px"></i>${s.k}</span><b>${s.v} · ${(s.v/934*100).toFixed(1)}%</b></div>`
 ).join('');
 
 // topic cards
 document.getElementById('topicCards').innerHTML = TOPICS.map(t => `
   <article class="topic">
-    <div class="topic-head"><span class="topic-id">TOPIC ${t.id}</span><span class="topic-n">${t.n} 条 · ${(t.n/892*100).toFixed(1)}%</span></div>
+    <div class="topic-head"><span class="topic-id">TOPIC ${t.id}</span><span class="topic-n">${t.n} 条 · ${(t.n/934*100).toFixed(1)}%</span></div>
     <h3>${t.zh}<br><span style="font-weight:400;font-size:12.5px;color:var(--muted)">${t.name}</span></h3>
     <div class="kw">${t.kw.map(w => `<span>${w}</span>`).join('')}</div>
     <div class="mini">
@@ -398,7 +407,7 @@ document.getElementById('topicCards').innerHTML = TOPICS.map(t => `
     </div>
   </article>`).join('');
 
-// helpfulness table
+// 表 1：helpfulness table
 document.getElementById('helpBody').innerHTML = TOPICS.map(t => `
   <tr><td><b>Topic ${t.id}</b></td><td>${t.zh}</td>
   <td class="num">${t.n}</td><td class="num">${t.up.toLocaleString()}</td><td class="num">${t.down.toLocaleString()}</td>
@@ -419,7 +428,7 @@ function bindTip(node, text){
 
 // 1. Topic sizes (incl. -1 noise)
 const SIZES = TOPICS.map(t => ({id:t.id, n:t.n, label:'Topic '+t.id, zh:t.zh}))
-  .concat([{id:-1, n:228, label:'Topic −1', zh:'未归类噪声 (Noise)'}]);
+  .concat([{id:-1, n:328, label:'Topic −1', zh:'未归类噪声 (Noise)'}]);
 (function(){
   const svg = document.getElementById('sizeChart');
   const L=44, T=24, W=520-44-14, H=270-24-52, maxY=350, slot=W/SIZES.length;
@@ -433,7 +442,7 @@ const SIZES = TOPICS.map(t => ({id:t.id, n:t.n, label:'Topic '+t.id, zh:t.zh}))
   SIZES.forEach((s,i) => {
     const bw=38, x=L+i*slot+(slot-bw)/2, h=s.n/maxY*H, y=T+H-h;
     const r = el('rect',{x:x,y:y,width:bw,height:h,rx:2,fill:s.id===-1?'#9aa1ab':'#3d7ea8',cursor:'pointer'},svg);
-    bindTip(r, `${s.label} · ${s.zh}: ${s.n} 条 (${(s.n/892*100).toFixed(1)}%)`);
+    bindTip(r, `${s.label} · ${s.zh}: ${s.n} 条 (${(s.n/934*100).toFixed(1)}%)`);
     const vl = el('text',{x:x+bw/2,y:y-5,'text-anchor':'middle','font-size':10.5,'font-weight':600,fill:'#1e2430'},svg);
     vl.textContent = s.n;
     const xl = el('text',{x:x+bw/2,y:T+H+16,'text-anchor':'end','font-size':10,fill:'#5d6675',
@@ -475,20 +484,21 @@ const SIZES = TOPICS.map(t => ({id:t.id, n:t.n, label:'Topic '+t.id, zh:t.zh}))
 
 // 3. TOP5 c-TF-IDF keywords barchart
 const KW_BARS = [
-  {id:0, items:[['hamnet',0.0454],['agnes',0.0272],['grief',0.0217],['emotional',0.0214],['story',0.0211]]},
-  {id:1, items:[['hamlet',0.0322],['shakespeare',0.0304],['story',0.0249],['acting',0.0193],['time',0.0188]]},
-  {id:2, items:[['story',0.0338],['beautiful',0.0276],['acting',0.0273],['emotions',0.0265],['powerful',0.0255]]},
-  {id:3, items:[['jessie_buckley',0.0438],['beautiful',0.0366],['great',0.0326],['incredible',0.0323],['performance',0.0299]]},
-  {id:4, items:[['boring',0.0580],['bad',0.0518],['hours',0.0488],['time',0.0394],['plot',0.0376]]},
-  {id:5, items:[['agnes',0.0642],['william',0.0386],['story',0.0264],['grief',0.0233],['scene',0.0208]]},
-  {id:6, items:[['pain',0.0375],['grief',0.0373],['art',0.0307],['agnes',0.0263],['death',0.0230]]}
+  {id:0, items:[["best",0.0201], ["grief",0.0201], ["story",0.0258], ["emotional",0.0265], ["hamnet",0.0495]]},
+  {id:1, items:[["grief",0.0198], ["shakespeare",0.0255], ["hamlet",0.0272], ["agnes",0.0331], ["hamnet",0.0411]]},
+  {id:2, items:[["characters",0.0222], ["seen",0.0228], ["time",0.0266], ["acting",0.0303], ["story",0.0313]]},
+  {id:3, items:[["time",0.0182], ["acting",0.0207], ["story",0.0244], ["hamlet",0.0304], ["shakespeare",0.0307]]},
+  {id:4, items:[["amazing",0.0313], ["incredible",0.0333], ["great",0.0347], ["beautiful",0.0376], ["jessie_buckley",0.0422]]},
+  {id:5, items:[["life",0.0236], ["pain",0.0243], ["grief",0.0248], ["william",0.0370], ["agnes",0.0637]]},
+  {id:6, items:[["grief",0.0293], ["cinema",0.0333], ["death",0.0347], ["art",0.0370], ["child",0.0431]]}
 ];
 document.getElementById('kwPanels').innerHTML = KW_BARS.map(p => {
-  const t = TOPICS[p.id], mx = p.items[0][1];
-  return `<div class="kw-panel"><h4>Topic ${p.id} · ${t.zh}</h4>` + p.items.map(([w,v]) =>
+  const t = TOPICS[p.id], mx = Math.max(...p.items.map(d => d[1]));
+  return `<div class="kw-panel"><h4><span>Topic ${p.id} · ${t.zh}</span><span class="kw-max">上限 ${mx.toFixed(4)}</span></h4>` + p.items.map(([w,v]) =>
     `<div class="kw-bar" data-kw="${p.id}|${w}|${v.toFixed(4)}"><span>${w}</span>
      <div class="kw-track"><div class="kw-fill" style="width:${(v/mx*100).toFixed(1)}%"></div></div>
-     <span class="kw-val">${v.toFixed(4)}</span></div>`).join('') + '</div>';
+     <span class="kw-val">${v.toFixed(4)}</span></div>`).join('') +
+    `<div class="kw-axis"><span></span><div class="kw-axis-scale"><span>0</span><span>${(mx/2).toFixed(4)}</span><span>${mx.toFixed(4)}</span></div><span></span></div></div>`;
 }).join('');
 document.querySelectorAll('.kw-bar').forEach(row => {
   const [id,w,v] = row.dataset.kw.split('|');
@@ -497,31 +507,31 @@ document.querySelectorAll('.kw-bar').forEach(row => {
 
 // 4. Topic hierarchy (exact coordinates from visualize_hierarchy)
 const HIER_LINKS = [
-  [[0,-5],[0.742,-5],[0.742,-36.875],[0.592,-36.875]],
-  [[0.434,-20],[0.592,-20],[0.592,-53.75],[0.513,-53.75]],
-  [[0,-15],[0.434,-15],[0.434,-25],[0,-25]],
-  [[0,-35],[0.471,-35],[0.471,-50],[0.276,-50]],
-  [[0,-45],[0.276,-45],[0.276,-55],[0,-55]],
-  [[0.471,-42.5],[0.513,-42.5],[0.513,-65],[0,-65]]
+  [[0.0,-15.0], [0.4205,-15.0], [0.4205,-25.0], [0.0,-25.0]],
+  [[0.0,-45.0], [0.2577,-45.0], [0.2577,-55.0], [0.0,-55.0]],
+  [[0.0,-35.0], [0.3497,-35.0], [0.3497,-50.0], [0.2577,-50.0]],
+  [[0.3497,-42.5], [0.4395,-42.5], [0.4395,-65.0], [0.0,-65.0]],
+  [[0.4205,-20.0], [0.5661,-20.0], [0.5661,-53.75], [0.4395,-53.75]],
+  [[0.0,-5.0], [0.6435,-5.0], [0.6435,-36.875], [0.5661,-36.875]]
 ];
 const HIER_LEAVES = [
-  {y:-5,  id:4, short:'节奏批评',       words:'boring_bad_hours_time_plot'},
-  {y:-15, id:2, short:'审美共鸣',       words:'story_beautiful_acting_emotions_powerful'},
-  {y:-25, id:3, short:'表演 / Buckley', words:'jessie_buckley_beautiful_great_incredible_performance'},
-  {y:-35, id:5, short:'人物关系',       words:'agnes_william_story_grief_scene'},
-  {y:-45, id:0, short:'整体评价',       words:'hamnet_agnes_grief_emotional_story'},
-  {y:-55, id:1, short:'莎剧互文',       words:'hamlet_shakespeare_story_acting_time'},
-  {y:-65, id:6, short:'丧子与升华',     words:'pain_grief_art_agnes_death'}
+  {y:-5.0, id:6, short:'丧子与升华', words:'child_art_death_cinema_grief'},
+  {y:-15.0, id:4, short:'表演 / Buckley', words:'jessie_buckley_beautiful_great_incredible_amazing'},
+  {y:-25.0, id:2, short:'节奏与观影感受', words:'story_acting_time_seen_characters'},
+  {y:-35.0, id:3, short:'莎剧文本', words:'shakespeare_hamlet_story_acting_time'},
+  {y:-45.0, id:1, short:'人物与哀悼', words:'hamnet_agnes_hamlet_shakespeare_grief'},
+  {y:-55.0, id:0, short:'整体评价', words:'hamnet_emotional_story_grief_best'},
+  {y:-65.0, id:5, short:'人物关系', words:'agnes_william_grief_pain_life'}
 ];
 (function(){
   const svg = document.getElementById('hierChart');
-  const hx = x => 235 + x/0.80*700, hy = y => 26 + (-5-y)/60*300;
+  const hx = x => 235 + x/0.70*700, hy = y => 26 + (-5-y)/60*300;
   HIER_LINKS.forEach(pts => {
     const d = pts.map((p,i) => (i?'L':'M')+' '+hx(p[0]).toFixed(1)+' '+hy(p[1]).toFixed(1)).join(' ');
     const path = el('path',{d:d,fill:'none',stroke:'#3d7ea8','stroke-width':1.6,cursor:'pointer'},svg);
     bindTip(path, pts.map(p => `(${p[0].toFixed(2)}, ${p[1].toFixed(1)})`).join(' → '));
   });
-  [[0.471,-42.5],[0.434,-20],[0.276,-50],[0.513,-53.75],[0.592,-36.875]].forEach(([x,y]) =>
+  [[0.3497, -42.5], [0.4205, -20.0], [0.2577, -50.0], [0.4395, -53.75], [0.5661, -36.875]].forEach(([x,y]) =>
     el('circle',{cx:hx(x),cy:hy(y),r:3,fill:'#1e2430'},svg));
   HIER_LEAVES.forEach(l => {
     const cy=hy(l.y), cx=hx(0);
@@ -535,22 +545,22 @@ const HIER_LEAVES = [
 })();
 
 // 5. Topic map (exact UMAP projection & sizes from visualize_topics)
-const SHORT = {0:'整体评价',1:'莎剧互文',2:'审美共鸣',3:'表演 / Buckley',4:'节奏批评',5:'人物关系',6:'丧子与升华'};
+const SHORT = {0:'整体评价',1:'人物与哀悼',2:'节奏与观影感受',3:'莎剧文本',4:'表演 / Buckley',5:'人物关系',6:'丧子与升华'};
 const MAP_POINTS = [
-  {id:0, x:0.7602,  y:11.4229, n:341, words:'hamnet | agnes | grief | emotional | story'},
-  {id:1, x:0.2364,  y:11.0378, n:103, words:'hamlet | shakespeare | story | acting | time'},
-  {id:2, x:-3.5028, y:8.3674,  n:69,  words:'story | beautiful | acting | emotions | powerful'},
-  {id:3, x:-2.8854, y:8.4876,  n:62,  words:'jessie_buckley | beautiful | great | incredible | performance'},
-  {id:4, x:-3.1747, y:9.2076,  n:37,  words:'boring | bad | hours | time | plot'},
-  {id:5, x:-1.3439, y:7.7123,  n:29,  words:'agnes | william | story | grief | scene'},
-  {id:6, x:-1.8955, y:7.7819,  n:23,  words:'pain | grief | art | agnes | death'}
+  {id:0, x:20.4697, y:0.4344, n:147, words:'hamnet | emotional | story | grief | best', lx:390, ly:86, knee:436, anchor:'end'},
+  {id:1, x:20.114, y:0.7901, n:143, words:'hamnet | agnes | hamlet | shakespeare | grief', lx:390, ly:42, knee:426, anchor:'end'},
+  {id:2, x:-10.1128, y:-5.8741, n:109, words:'story | acting | time | seen | characters', lx:168, ly:404, knee:122, anchor:'start'},
+  {id:3, x:-9.3097, y:-6.9697, n:99, words:'shakespeare | hamlet | story | acting | time', lx:168, ly:484, knee:132, anchor:'start'},
+  {id:4, x:-9.3747, y:-5.9905, n:54, words:'jessie | buckley | beautiful | great | incredible | amazing', lx:168, ly:444, knee:140, anchor:'start'},
+  {id:5, x:-9.708, y:-7.2617, n:38, words:'agnes | william | grief | pain | life', lx:168, ly:524, knee:124, anchor:'start'},
+  {id:6, x:-9.6105, y:-5.2736, n:16, words:'child | art | death | cinema | grief', lx:168, ly:344, knee:130, anchor:'start'}
 ];
 (function(){
   const svg = document.getElementById('mapChart');
   // 原始 visualize_topics 的坐标轴范围与十字分割线坐标（650×650 正方形画布）
-  const X0=-4.028216147422791, X1=0.8741945892572403;
-  const Y0=6.555452418327332,  Y1=13.13637580871582;
-  const QX=-1.5770107790827752, QY=9.845914113521577;
+  const X0=-11.629706430435181, X1=23.54013509750366;
+  const Y0=-8.350929403305054,  Y1=0.9086415022611618;
+  const QX=5.95521433353424, QY=-3.721143950521946;
   const mx = x => 40 + (x-X0)/(X1-X0)*520;
   const my = y => 560 - (y-Y0)/(Y1-Y0)*520;
   el('rect',{x:40,y:40,width:520,height:520,fill:'none',stroke:'#ecebe5','stroke-width':1},svg);
@@ -560,16 +570,182 @@ const MAP_POINTS = [
   d1.textContent='D1';
   const d2=el('text',{x:mx(QX)+9,y:56,'font-size':11,fill:'#78909C'},svg);
   d2.textContent='D2';
-  MAP_POINTS.forEach(p => {
-    const cx=mx(p.x), cy=my(p.y), r=7+Math.sqrt(p.n)*0.9;
-    const c=el('circle',{cx:cx,cy:cy,r:r,fill:'rgba(61,126,168,.55)',stroke:'#2c5c7d','stroke-width':1.6,cursor:'pointer'},svg);
+  // 折线引注：先画引线，再画气泡与标签，避免文字重叠
+  const pos = MAP_POINTS.map(p => {
+    const cx=mx(p.x), cy=my(p.y), r=5+Math.sqrt(p.n)*0.45;
+    const dx=p.knee-cx, dy=p.ly-cy, norm=Math.hypot(dx,dy)||1;
+    const sx=cx+r*dx/norm, sy=cy+r*dy/norm;
+    const endX=p.lx+(p.anchor==='end'?6:-6);
+    const d=`M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${p.knee} ${p.ly} L ${endX} ${p.ly}`;
+    el('path',{d:d,fill:'none',stroke:'#8b98a5','stroke-width':1.2,'stroke-linejoin':'round'},svg);
+    return {...p, cx, cy, r};
+  });
+  pos.forEach(p => {
+    const c=el('circle',{cx:p.cx,cy:p.cy,r:p.r,fill:'rgba(61,126,168,.55)',stroke:'#2c5c7d','stroke-width':1.6,cursor:'pointer'},svg);
     bindTip(c, `Topic ${p.id} · ${TOPICS[p.id].zh} · ${p.n} 条 · ${p.words}`);
-    const tid=el('text',{x:cx,y:cy+4,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#1e2430','pointer-events':'none'},svg);
+    const tid=el('text',{x:p.cx,y:p.cy+3.5,'text-anchor':'middle','font-size':9.5,'font-weight':700,fill:'#1e2430','pointer-events':'none'},svg);
     tid.textContent='T'+p.id;
-    const lb=el('text',{x:cx,y:cy+r+14,'text-anchor':'middle','font-size':10.5,fill:'#5d6675','pointer-events':'none'},svg);
-    lb.textContent=SHORT[p.id];
+    const lb=el('text',{x:p.lx,y:p.ly+4,'text-anchor':p.anchor,'font-size':11.5,'font-weight':600,fill:'#1e2430',
+      'paint-order':'stroke','stroke':'#ffffff','stroke-width':3.5,'stroke-linejoin':'round','pointer-events':'none'},svg);
+    lb.textContent=`T${p.id} ${SHORT[p.id]}`;
   });
 })();
+
+// 图 8：反对票占比（横轴）与加权有用性比率（纵轴），气泡面积 ∝ 主题评论条数
+(function(){
+  const svg = document.getElementById('helpBubble');
+  const W=1000, H=400, x0=86, y0=36, plotW=850, plotH=300;
+  const xMin=20, xMax=55, yMin=0.48, yMax=0.78;
+  const px = v => x0 + (xMax-v)/(xMax-xMin)*plotW;  // 横轴反向：反对票占比从左到右递减
+  const py = v => y0 + plotH - (v-yMin)/(yMax-yMin)*plotH;
+  [55,50,45,40,35,30,25,20].forEach(v => {
+    const x=px(v);
+    el('line',{x1:x,y1:y0,x2:x,y2:y0+plotH,stroke:'#ecebe5','stroke-width':1},svg);
+    const t=el('text',{x:x,y:y0+plotH+20,'text-anchor':'middle','font-size':11,fill:'#5d6675'},svg);
+    t.textContent=v+'%';
+  });
+  [0.50,0.55,0.60,0.65,0.70,0.75].forEach(v => {
+    const y=py(v);
+    el('line',{x1:x0,y1:y,x2:x0+plotW,y2:y,stroke:'#ecebe5','stroke-width':1},svg);
+    const t=el('text',{x:x0-10,y:y+4,'text-anchor':'end','font-size':11,fill:'#5d6675'},svg);
+    t.textContent=v.toFixed(2);
+  });
+  el('text',{x:x0+plotW/2,y:H-6,'text-anchor':'middle','font-size':11.5,fill:'#5d6675'},svg).textContent='反对票占比（%，从左到右递减 → 越靠右越少）';
+  el('text',{x:18,y:y0+plotH/2,'text-anchor':'middle','font-size':11.5,fill:'#5d6675',
+    transform:'rotate(-90 18 '+(y0+plotH/2)+')'},svg).textContent='加权有用性比率（越高越受认可）';
+  TOPICS.forEach(t => {
+    const cx=px(t.ds), cy=py(t.wr), r=10+Math.sqrt(t.n)*1.5;
+    const c=el('circle',{cx:cx,cy:cy,r:r,fill:'rgba(61,126,168,.55)',stroke:'#2c5c7d','stroke-width':1.6,cursor:'pointer'},svg);
+    bindTip(c, `Topic ${t.id} · ${t.zh}: ${t.n} 条 · 加权有用性 ${t.wr.toFixed(3)} · 反对票占比 ${t.ds.toFixed(1)}% · 总票数 ${t.up+t.down}`);
+    const tid=el('text',{x:cx,y:cy+4,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#1e2430','pointer-events':'none'},svg);
+    tid.textContent='T'+t.id;
+  });
+  document.getElementById('helpBubbleLegend').innerHTML = '气泡编号：' +
+    TOPICS.map(t => `T${t.id} ${t.zh}`).join(' · ') + '（气泡面积与主题评论条数成正比）';
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('preserveAspectRatio','xMinYMin meet');
+  svg.style.width='100%'; svg.style.height='auto';
+})();
+
 </script>
-</body>
-</html>
+
+<script data-page-node-id="GUnbDgvccGm11Tk2SWwSMh" data-pnid-children="62yX4Q7k20pWnoqJUzOHYL">
+// 星级与 VADER 的图表数据（与 Star_Distribution 工作表一致）
+const STAR_DIST_A = [{"star": 1, "n": 38, "neg": 68.4, "neu": 15.8, "pos": 15.8, "comp": -0.102}, {"star": 2, "n": 24, "neg": 37.5, "neu": 20.8, "pos": 41.7, "comp": -0.003}, {"star": 3, "n": 53, "neg": 34, "neu": 22.6, "pos": 43.4, "comp": 0.001}, {"star": 4, "n": 30, "neg": 33.3, "neu": 20, "pos": 46.7, "comp": 0.016}, {"star": 5, "n": 42, "neg": 26.2, "neu": 28.6, "pos": 45.2, "comp": 0.041}, {"star": 6, "n": 49, "neg": 20.4, "neu": 16.3, "pos": 63.3, "comp": 0.078}, {"star": 7, "n": 89, "neg": 11.2, "neu": 13.5, "pos": 75.3, "comp": 0.186}, {"star": 8, "n": 166, "neg": 13.3, "neu": 13.3, "pos": 73.5, "comp": 0.178}, {"star": 9, "n": 170, "neg": 7.1, "neu": 12.9, "pos": 80, "comp": 0.208}, {"star": 10, "n": 231, "neg": 7.8, "neu": 15.2, "pos": 77.1, "comp": 0.233}];
+const STAR_DIST_B = [{"label": "Negative", "n": 146, "mean": 5.39, "median": 5, "comp": -0.165}, {"label": "Neutral", "n": 140, "mean": 7.09, "median": 8, "comp": 0.003}, {"label": "Positive", "n": 606, "mean": 8.05, "median": 9, "comp": 0.266}];
+(function(){
+  const C = {neg:'#c25d5d', neu:'#d6a354', pos:'#4b8b6b'};
+  const BLUE = '#1565c0';  // compound 折线专用蓝色，与负面红区分
+  // 图 9：合并单图，100% 堆叠柱（左轴）+ 平均 compound 折线（右轴）
+  const svgA = document.getElementById('starChartA');
+  const W = 1000, H = 400, x0 = 70, bw = 850;
+  const plotTop = 56, plotBot = 308, plotH = plotBot - plotTop;
+  const slot = bw / STAR_DIST_A.length;
+  const cMin = -0.15, cMax = 0.25;
+  const px = star => x0 + (star - 0.5) * slot;
+  const pyC = c => plotBot - (c - cMin) / (cMax - cMin) * plotH;
+
+  // 图例
+  [['VADER 负面', C.neg], ['VADER 中性', C.neu], ['VADER 正面', C.pos]].forEach(([t,c], i) => {
+    const lx = x0 + i * 130;
+    el('rect',{x:lx,y:8,width:12,height:12,rx:2,fill:c},svgA);
+    const tx = el('text',{x:lx+18,y:18,'font-size':12,fill:'#5d6675'},svgA);
+    tx.textContent = t;
+  });
+  const lx2 = x0 + 3 * 130 + 20;
+  el('line',{x1:lx2,y1:14,x2:lx2+26,y2:14,stroke:BLUE,'stroke-width':2.5},svgA);
+  el('circle',{cx:lx2+13,cy:14,r:4.5,fill:BLUE,stroke:'#fff','stroke-width':1.5},svgA);
+  const ltx = el('text',{x:lx2+34,y:18,'font-size':12,fill:'#5d6675'},svgA);
+  ltx.textContent = '平均 compound（右轴）';
+
+  // 左轴：0-100% 网格
+  [0,25,50,75,100].forEach(v => {
+    const y = plotBot - v / 100 * plotH;
+    el('line',{x1:x0,y1:y,x2:x0+bw,y2:y,stroke:'#ecebe5','stroke-width':1},svgA);
+    const t = el('text',{x:x0-10,y:y+4,'text-anchor':'end','font-size':11,fill:'#5d6675'},svgA);
+    t.textContent = v + '%';
+  });
+  el('text',{x:x0,y:40,'font-size':11,fill:'#5d6675'},svgA).textContent = '左轴：情感构成（%）';
+  // 右轴：compound 刻度（灰字，与左轴同色系；蓝色仅用于折线）
+  [-0.15,0,0.10,0.20].forEach(c => {
+    const y = pyC(c);
+    const t = el('text',{x:x0+bw+10,y:y+4,'font-size':11,fill:'#5d6675'},svgA);
+    t.textContent = (c > 0 ? '+' : '') + c.toFixed(2);
+  });
+  el('text',{x:x0+bw+10,y:40,'font-size':11,fill:'#5d6675'},svgA).textContent = '右轴：compound';
+  el('line',{x1:x0,y1:pyC(0),x2:x0+bw,y2:pyC(0),stroke:BLUE,'stroke-opacity':0.35,'stroke-dasharray':'4 4','stroke-width':1},svgA);
+
+  // 100% 堆叠柱
+  const barW = slot * 0.58;
+  STAR_DIST_A.forEach((d, i) => {
+    const cx = px(d.star), bx = cx - barW / 2;
+    let y = plotBot;
+    [['neg',C.neg],['neu',C.neu],['pos',C.pos]].forEach(([k,col]) => {
+      const h = plotH * d[k] / 100;
+      const rect = el('rect',{x:bx,y:y-h,width:barW,height:h,fill:col},svgA);
+      bindTip(rect, `${d.star} 星 · n=${d.n} · ${k} ${d[k]}% · 平均 compound ${d.comp}`);
+      if (d[k] >= 13) {
+        const tx = el('text',{x:cx,y:y-h/2+4,'text-anchor':'middle','font-size':11,fill:'#fff','font-weight':600,'pointer-events':'none'},svgA);
+        tx.textContent = d[k].toFixed(1) + '%';
+      }
+      y -= h;
+    });
+    const xl = el('text',{x:cx,y:plotBot+20,'text-anchor':'middle','font-size':12.5,fill:'#1e2430','font-weight':600},svgA);
+    xl.textContent = d.star + ' 星';
+    const nl = el('text',{x:cx,y:plotBot+36,'text-anchor':'middle','font-size':10.5,fill:'#5d6675'},svgA);
+    nl.textContent = 'n=' + d.n;
+  });
+
+  // 平均 compound 折线：白色描边打底
+  const pts = STAR_DIST_A.map(d => [px(d.star), pyC(d.comp)]);
+  el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#fff','stroke-width':5.5,'stroke-linejoin':'round'},svgA);
+  el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:BLUE,'stroke-width':2.6,'stroke-linejoin':'round'},svgA);
+  STAR_DIST_A.forEach((d,i) => {
+    const [cx,cy] = pts[i];
+    const dot = el('circle',{cx:cx,cy:cy,r:4.8,fill:BLUE,stroke:'#fff','stroke-width':1.8,cursor:'pointer'},svgA);
+    bindTip(dot, `${d.star} 星 · 平均 compound ${(d.comp>0?'+':'')+d.comp.toFixed(3)} · n=${d.n}`);
+  });
+  const axT = el('text',{x:x0,y:H-8,'font-size':11.5,fill:'#5d6675'},svgA);
+  axT.textContent = '横轴：IMDb 星级（1–10） · 左轴：VADER 情感构成（%） · 右轴：平均句级 compound（蓝色折线）';
+  svgA.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svgA.setAttribute('preserveAspectRatio','xMinYMin meet');
+  svgA.style.width='100%'; svgA.style.height='auto';
+
+  // 图 10：按 VADER 三分类看星级均值（柱）+ 中位数（菱形标记）
+  const svgB = document.getElementById('starChartB');
+  const bx0 = 80, bw2 = 840, byTop = 22, byBot = 262, base = 0, maxV = 10;
+  const pyB = v => byBot - (v - base) / (maxV - base) * (byBot - byTop);
+  [0,2,4,6,8,10].forEach(v => {
+    const y = pyB(v);
+    el('line',{x1:bx0,y1:y,x2:bx0+bw2,y2:y,stroke:'#ecebe5','stroke-width':1},svgB);
+    const t = el('text',{x:bx0-10,y:y+4,'text-anchor':'end','font-size':11,fill:'#5d6675'},svgB);
+    t.textContent = v;
+  });
+  const colB = {Negative:C.neg, Neutral:C.neu, Positive:C.pos};
+  const zhB = {Negative:'负面 Negative', Neutral:'中性 Neutral', Positive:'正面 Positive'};
+  STAR_DIST_B.forEach((d,i) => {
+    const slot = bw2 / STAR_DIST_B.length;
+    const x = bx0 + i * slot + slot * 0.28;
+    const w = slot * 0.44;
+    const y = pyB(d.mean);
+    const bar = el('rect',{x:x,y:y,width:w,height:byBot-y,rx:4,fill:colB[d.label],cursor:'pointer'},svgB);
+    bindTip(bar, `${d.label} · n=${d.n} · 平均星级 ${d.mean} · 中位数 ${d.median} · compound ${d.comp}`);
+    const vt = el('text',{x:x+w/2,y:y-8,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#1e2430'},svgB);
+    vt.textContent = d.mean.toFixed(2);
+    const my = pyB(d.median);
+    el('line',{x1:x-8,y1:my,x2:x+w+8,y2:my,stroke:'#1e2430','stroke-width':2,'stroke-dasharray':'3 2'},svgB);
+    const mt = el('text',{x:x+w+14,y:my+4,'font-size':11,fill:'#5d6675'},svgB);
+    mt.textContent = '中位数 ' + d.median;
+    const lt = el('text',{x:x+w/2,y:byBot+22,'text-anchor':'middle','font-size':12.5,fill:'#1e2430','font-weight':600},svgB);
+    lt.textContent = zhB[d.label];
+    const nt = el('text',{x:x+w/2,y:byBot+40,'text-anchor':'middle','font-size':11,fill:'#5d6675'},svgB);
+    nt.textContent = 'n=' + d.n + ' · compound ' + d.comp;
+  });
+  svgB.setAttribute('viewBox', `0 0 1000 315`);
+  svgB.setAttribute('preserveAspectRatio','xMinYMin meet');
+  svgB.style.width='100%'; svgB.style.height='auto';
+})();
+</script>
+
+
+</body></html>
