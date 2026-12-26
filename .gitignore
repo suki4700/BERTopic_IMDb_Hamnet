@@ -10,9 +10,10 @@
 data/
 results/
 
-# 以下为可随仓库公开的例外：静态展示页与脱敏样例
+# 以下为可随仓库公开的例外：静态展示页、脱敏样例与人工主题命名表
 !docs/index.html
 !samples/*.csv
+!topic_names.csv
 
 # 密钥与本地环境
 .env
@@ -25,3 +26,4 @@ __pycache__/
 .idea/
 .vscode/
 .DS_Store
+.doc_build/
