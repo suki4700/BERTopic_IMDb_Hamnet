@@ -1377,6 +1377,7 @@ def save_static_charts(model, topic_table, df):
       df         — 含 topic 列的影评表，用于统计主题规模。
     实现说明：
       图 2：cols=2 两列子图，np.ceil(len(topics)/cols) 算所需行数；
+        所有子图共用统一 x 轴（上限取各主题 TOP5 得分的全局最大值，随语料动态计算）；
         np.atleast_1d(axes).ravel() 把二维 axes 拉平便于 zip 遍历；
         model.get_topic(t)[:5] 返回 (词, c-TF-IDF 得分) 列表，
         [::-1] 反转使水平条形图的最高分排在最上方；
@@ -1395,7 +1396,9 @@ def save_static_charts(model, topic_table, df):
         print("      [skip] static charts: no valid topics")
         return
 
-    # 图 2：各主题 TOP5 关键词，按 c-TF-IDF 贡献度排序
+    # 图 2：各主题 TOP5 关键词，按 c-TF-IDF 贡献度排序；统一 x 轴以便跨主题比较
+    all_kw_scores = [s for t in topics for _, s in (model.get_topic(t) or [])[:5]]
+    global_max = max(all_kw_scores, default=0.0)
     cols = 2
     rows = int(np.ceil(len(topics) / cols))
     fig, axes = plt.subplots(rows, cols, figsize=(12, 2.6 * rows))
@@ -1405,6 +1408,8 @@ def save_static_charts(model, topic_table, df):
         words = [w for w, _ in pairs][::-1]
         scores = [s for _, s in pairs][::-1]
         ax.barh(words, scores, color="#3b7ea1")
+        if global_max > 0:
+            ax.set_xlim(0, global_max)
         ax.set_title(f"Topic {t}: {manual_label(t)}", fontsize=9)
         ax.tick_params(labelsize=8)
     for ax in axes[len(topics):]:
