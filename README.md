@@ -152,6 +152,8 @@ python hamnet_bertopic_pipeline.py
 
 Borgholt, L., Simonsen, P., & Hovy, D. (2015). The rating game: Sentiment rating reproducibility from text. In *Proceedings of the 2015 Conference on Empirical Methods in Natural Language Processing* (pp. 2527–2532). Association for Computational Linguistics. <https://doi.org/10.18653/v1/D15-1301>
 
+Grootendorst, M. (2022). BERTopic: Neural topic modeling with a class-based TF-IDF procedure. arXiv. <https://doi.org/10.48550/arXiv.2203.05794>
+
 Guo, X., Chen, G., Wang, C., Wei, Q., & Zhang, Z. (2021). Calibration of voting-based helpfulness measurement for online reviews: An iterative Bayesian probability approach. *INFORMS Journal on Computing, 33*(1), 246–261. <https://doi.org/10.1287/ijoc.2019.0951>
 
 Hutto, C. J., & Gilbert, E. (2014). VADER: A parsimonious rule-based model for sentiment analysis of social media text. *Proceedings of the International AAAI Conference on Web and Social Media, 8*(1), 216–225. <https://doi.org/10.1609/icwsm.v8i1.14550>
