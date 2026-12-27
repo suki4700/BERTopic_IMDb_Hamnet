@@ -39,7 +39,7 @@
 | UMAP            | `n_neighbors=15, n_components=5, min_dist=0.0, metric='cosine', random_state=42` | 降维；固定种子保证可复现                                      |
 | HDBSCAN         | `min_cluster_size=10, cluster_selection_method='eom', prediction_data=True`      | 密度聚类；低密度文档标 `-1`                                  |
 | Topic reduction | `nr_topics=8`                                                                    | 合并相近小簇，得到 7 个主题                                      |
-| CountVectorizer | `stop_words=337, ngram_range=(1,2), min_df=2`                                    | 仅用于 c-TF-IDF 关键词提取                                |
+| CountVectorizer | `stop_words=337（当前快照；运行时动态统计）, ngram_range=(1,2), min_df=2`          | 仅用于 c-TF-IDF 关键词提取                                |
 | 噪声策略            | 保留 `-1`，不调用 `reduce_outliers()`                                                  | 用 `Noise_Diagnostic` 检验系统偏差                       |
 | Probability     | `calculate_probabilities=False`（BERTopic 默认）                                     | `Probability` 为 HDBSCAN 对已分配主题的近似概率，非全主题二维隶属分布     |
 
@@ -47,9 +47,9 @@
 
 ### 2.3 辅助指标 / Auxiliary metric
 
-`helpfulness_ratio = (up + 1) / (up + down + 2)` 为 Beta(1,1) 先验下的 add-one 平滑赞成比例（零投票 0.5），仅作描述统计，不参与情感标注或聚类。平滑不消除小票数偏差，故代表评论排序采用 **95% Wilson 置信区间下界**（`z=1.96`; Wilson, 1927）并要求总票数 ≥ 5；`Topic_Helpfulness` 另给 `Weighted_Helpfulness_Ratio`、`Wilson_Lower_Bound` 与 `Downvote_Share (%)`。跨平台若缺少成对赞/踩列，自动跳过比率与 Wilson，代表评论改按 `topic_probability` 排序。
+`helpfulness_ratio = (up + 1) / (up + down + 2)` 为 Beta(1,1) 先验下的 add-one 平滑赞成比例（零投票 0.5），仅作描述统计，不参与情感标注或聚类。平滑不消除小票数偏差（Guo et al., 2021 指出投票不足会使单纯赞成比例失真），故代表评论排序采用 **95% Wilson 置信区间下界**（`z=1.96`; Wilson, 1927）并要求总票数 ≥ 5；`Topic_Helpfulness` 另给 `Weighted_Helpfulness_Ratio`、`Wilson_Lower_Bound` 与 `Downvote_Share (%)`。跨平台若缺少成对赞/踩列，自动跳过比率与 Wilson，代表评论改按 `topic_probability` 排序。
 
-- **主题级汇总（表 1 / 图 8）**：先汇总该主题全部评论的赞成与反对票，`Weighted_Helpfulness_Ratio = (Σup + 1) / (Σup + Σdown + 2)`，`Downvote_Share = Σdown / (Σup + Σdown) × 100%`；与单条 `helpfulness_ratio` 同式但汇总层级不同，零票主题比率为 0.5、反对票占比记为空。
+- **主题级汇总（见本地生成的 `Topic_Helpfulness` 工作表及 [GitHub Pages 在线展示页](https://suki4700.github.io/BERTopic_IMDb_Hamnet/) 中的表 1 / 图 8）**：先汇总该主题全部评论的赞成与反对票，`Weighted_Helpfulness_Ratio = (Σup + 1) / (Σup + Σdown + 2)`，`Downvote_Share = Σdown / (Σup + Σdown) × 100%`；与单条 `helpfulness_ratio` 同式但汇总层级不同，零票主题比率为 0.5、反对票占比记为空。
 - **95% Wilson 置信区间下界**（代表评论排序及 Excel `Wilson_Lower_Bound` 列）：令 `p̂ = up / (up + down)`、`n = up + down`、`z = 1.96`，则
 
   `Wilson_Lower_Bound = (p̂ + z²/(2n) − z·√[(p̂(1−p̂) + z²/(4n))/n]) / (1 + z²/n)`
