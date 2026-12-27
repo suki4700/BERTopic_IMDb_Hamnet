@@ -182,7 +182,7 @@ footer{padding:32px 0 46px;color:var(--muted);font-size:12px;text-align:center}
   <div data-page-node-id="FoFLx3hdO84HdwED3eXS9H" class="chart-grid">
     <div data-page-node-id="3OV6jUVjmTPDGBFz5L0lTc" class="chart-card full">
       <h3 data-page-node-id="wJtbAMLP5KwANXscWTCAnO">图 2 · 各主题 TOP5 关键词 <small data-page-node-id="nNGn9ntaWlZOcJwyyJ4ec2">Top 5 c-TF-IDF Terms by Topic</small></h3>
-      <p data-page-node-id="3htP8AA0ZEqdtIUjxt9HZk" class="chart-sub">按 c-TF-IDF 贡献度取每个主题前 5 个词项；条长在各主题内按本主题最高分归一化，因此各面板横轴上限不同（见每栏底部刻度与右上角「上限」）；右侧数字为原始 c-TF-IDF 得分；专名由 <code data-page-node-id="WJSCYgbF0aLae6CPYAPEPb" data-pnid-children="ncvExOxMd510cJ8ogxOKPD">userdict.txt</code> 作为整体词条参与计算。</p>
+      <p data-page-node-id="3htP8AA0ZEqdtIUjxt9HZk" class="chart-sub">按 c-TF-IDF 贡献度取每个主题前 5 个词项；七个面板共用统一横轴刻度（上限取全部主题最高分），条长反映原始 c-TF-IDF 得分的跨主题差异，右侧数字为精确值；专名由 <code data-page-node-id="WJSCYgbF0aLae6CPYAPEPb" data-pnid-children="ncvExOxMd510cJ8ogxOKPD">userdict.txt</code> 作为整体词条参与计算。</p>
       <div data-page-node-id="KhTwDtxt8RYlcpxsfrfLcs" class="kw-panels" id="kwPanels"></div>
     </div>
     <div data-page-node-id="3V4TiblIVdWN0PoCcGDKy9" class="chart-card full">
@@ -500,13 +500,14 @@ const KW_BARS = [
   {id:5, items:[["life",0.0236], ["pain",0.0243], ["grief",0.0248], ["william",0.0370], ["agnes",0.0637]]},
   {id:6, items:[["grief",0.0293], ["cinema",0.0333], ["death",0.0347], ["art",0.0370], ["child",0.0431]]}
 ];
+const KW_GLOBAL_MAX = Math.max(...KW_BARS.flatMap(p => p.items.map(d => d[1])));
 document.getElementById('kwPanels').innerHTML = KW_BARS.map(p => {
-  const t = TOPICS[p.id], mx = Math.max(...p.items.map(d => d[1]));
-  return `<div class="kw-panel"><h4><span>Topic ${p.id} · ${t.zh}</span><span class="kw-max">上限 ${mx.toFixed(4)}</span></h4>` + p.items.map(([w,v]) =>
+  const t = TOPICS[p.id];
+  return `<div class="kw-panel"><h4><span>Topic ${p.id} · ${t.zh}</span><span class="kw-max">统一上限 ${KW_GLOBAL_MAX.toFixed(4)}</span></h4>` + p.items.map(([w,v]) =>
     `<div class="kw-bar" data-kw="${p.id}|${w}|${v.toFixed(4)}"><span>${w}</span>
-     <div class="kw-track"><div class="kw-fill" style="width:${(v/mx*100).toFixed(1)}%"></div></div>
+     <div class="kw-track"><div class="kw-fill" style="width:${(v/KW_GLOBAL_MAX*100).toFixed(1)}%"></div></div>
      <span class="kw-val">${v.toFixed(4)}</span></div>`).join('') +
-    `<div class="kw-axis"><span></span><div class="kw-axis-scale"><span>0</span><span>${(mx/2).toFixed(4)}</span><span>${mx.toFixed(4)}</span></div><span></span></div></div>`;
+    `<div class="kw-axis"><span></span><div class="kw-axis-scale"><span>0</span><span>${(KW_GLOBAL_MAX/2).toFixed(4)}</span><span>${KW_GLOBAL_MAX.toFixed(4)}</span></div><span></span></div></div>`;
 }).join('');
 document.querySelectorAll('.kw-bar').forEach(row => {
   const [id,w,v] = row.dataset.kw.split('|');
@@ -646,7 +647,7 @@ const STAR_DIST_B = [{"label": "Negative", "n": 146, "mean": 5.39, "median": 5, 
   const BLUE = '#1565c0';  // compound 折线专用蓝色，与负面红区分
   // 图 9：合并单图，100% 堆叠柱（左轴）+ 平均 compound 折线（右轴）
   const svgA = document.getElementById('starChartA');
-  const W = 1000, H = 400, x0 = 70, bw = 850;
+  const W = 1000, H = 400, x0 = 70, bw = 800;
   const plotTop = 56, plotBot = 308, plotH = plotBot - plotTop;
   const slot = bw / STAR_DIST_A.length;
   const cMin = -0.15, cMax = 0.25;
