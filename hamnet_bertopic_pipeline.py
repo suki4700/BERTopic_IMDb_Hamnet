@@ -658,7 +658,7 @@ def scrape_if_needed():
     """
     if os.path.exists(CSV_PATH):
         print(f"[2/8] 读取本地数据 / Reading local CSV: {CSV_PATH}")
-        return pd.read_csv(CSV_PATH)
+        return pd.read_csv(CSV_PATH, encoding="utf-8-sig")
 
     token = os.environ.get("APIFY_API_TOKEN")
     if not token:
@@ -763,6 +763,9 @@ def build_documents_and_labels(df):
     df = df[df["doc"].apply(is_english)].copy()
     print(f"      非英文剔除 / Non-English removed: {before_lang - len(df)} | "
           f"保留英文 / English kept: {len(df)}")
+    if len(df) == 0:
+        raise RuntimeError("过滤后无有效影评，请检查 CSV、语言筛选与星级列。 / "
+                           "No valid reviews after filtering; check CSV, language filter and rating column.")
 
     # 星级只作对照列，不再过滤主语料：无星评论照常进入主题建模与情感分层。
     df["authorRating"] = pd.to_numeric(df["authorRating"], errors="coerce")
@@ -809,8 +812,11 @@ def build_documents_and_labels(df):
     # 嵌入输入仅做轻度清洗：保留完整自然句与全部功能词。
     df["embed_doc"] = df["doc"].apply(clean_for_embedding)
     print("      嵌入输入示例 / Embedding input sample:")
-    print("        RAW   :", df["doc"].iloc[0][:110].replace("\n", " "))
-    print("        LIGHT :", df["embed_doc"].iloc[0][:110])
+    if len(df) > 0:
+        print("        RAW   :", df["doc"].iloc[0][:110].replace("\n", " "))
+        print("        LIGHT :", df["embed_doc"].iloc[0][:110])
+    else:
+        print("        [skip] no rows to display")
     print(f"      原始 {n0} 条 -> 有效 {len(df)} 条 | "
           f"无星保留 / Unrated retained: {int((df['star_sentiment'] == 'Unrated').sum())} 条")
     print("      VADER 情感分布 / Sentiment:")
@@ -854,7 +860,7 @@ def load_or_generate_embeddings(df):
     if os.path.exists(EMBEDDINGS_PATH) and os.path.exists(META_PATH):
         try:
             cached = np.load(EMBEDDINGS_PATH)
-            cached_ids = pd.read_csv(META_PATH)["id"].astype(str).tolist()
+            cached_ids = pd.read_csv(META_PATH, encoding="utf-8-sig")["id"].astype(str).tolist()
             cache_ok = (cached.shape[0] == len(df)
                         and cached_ids == df["id"].astype(str).tolist()
                         and cached.shape[1] == embedder.get_sentence_embedding_dimension())
@@ -935,8 +941,11 @@ def tokenize_corpus(df, userdict):
     print(f"      停用词 / Stop words: {len(stopwords)} "
           f"(sklearn English + {len(load_domain_stopwords())} domain terms from stopwords.txt)")
     print("      分词示例 / Tokenized sample:")
-    print("        INPUT :", df["embed_doc"].iloc[0][:100])
-    print("        TOKENS:", tokenized[0][:100])
+    if len(df) > 0 and tokenized:
+        print("        INPUT :", df["embed_doc"].iloc[0][:100])
+        print("        TOKENS:", tokenized[0][:100])
+    else:
+        print("        [skip] no rows to display")
     return tokenized
 
 
@@ -1029,12 +1038,12 @@ def fit_topic_model(df, tokenized_docs, embedder, embeddings):
     #   - calculate_probabilities=False（当前默认，低内存近似）：一维数组，每条文档一个归属概率；
     #   - calculate_probabilities=True：二维 (n_docs, n_topics) 矩阵，取每行最大值作为
     #     「文档归属最高主题的概率」，供无投票平台代表评论排序降级使用；
-    #   - 低内存或不支持概率估计时可能为 None，用 None 填充并在排序时自然退化。
+    #   - 低内存或不支持概率估计时可能为 None，用 NaN 填充并在排序时自然退化。
     if probs is not None and getattr(probs, "ndim", 1) > 1:
         doc_prob = np.asarray(probs).max(axis=1)
     else:
         doc_prob = probs
-    df["topic_probability"] = doc_prob if doc_prob is not None else [None] * len(df)
+    df["topic_probability"] = doc_prob if doc_prob is not None else np.full(len(df), np.nan)
     print("      UMAP(15, 5, min_dist=0.0, cosine, seed=42) | "
           "HDBSCAN(min_cluster_size=10, eom) | nr_topics=8")
 
@@ -1558,8 +1567,9 @@ def main():
     example1_label = "Example 1 (representative)"
     rows = []
     for t in valid_topics:
-        # model.get_topic(t)[:10]：按 c-TF-IDF 贡献度降序返回该主题 TOP10 (词, 得分)
-        words = [w for w, _ in model.get_topic(t)[:10]]
+        # model.get_topic(t)[:10]：按 c-TF-IDF 贡献度降序返回该主题 TOP10 (词, 得分)；
+        # 空主题时 get_topic(t) 可能返回 None，与 save_static_charts() 保持一致保护
+        words = [w for w, _ in (model.get_topic(t) or [])[:10]]
         # 代表评论不再按原始比率挑，改由 pick_representative_reviews() 做三级降级
         sample = pick_representative_reviews(df, t, n=3)
         rows.append({
