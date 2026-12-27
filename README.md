@@ -10,7 +10,7 @@
 
 ## 一、项目简介 / Overview
 
-先用 **VADER** 按作者官方指导切句判定文本情感，再用 **BERTopic** 对全语料提取主题并制作主题-情感交叉表（cross-tabulation），考察观众讨论的核心议题、情感取向与读者反馈的关系。 / Sentiment is assigned before topic modeling with **VADER** (sentence-level, following the author's guidance); topics are then extracted for the whole corpus and cross-tabulated with sentiment strata (not modeled separately per sentiment group).
+先用 **VADER** 按作者官方指导切句判定文本情感，再用 **BERTopic** (Grootendorst, 2022) 对全语料提取主题并制作主题-情感交叉表（cross-tabulation），考察观众讨论的核心议题、情感取向与读者反馈的关系。 / Sentiment is assigned before topic modeling with **VADER** (sentence-level, following the author's guidance); topics are then extracted for the whole corpus and cross-tabulated with sentiment strata (not modeled separately per sentiment group).
 
 影片改编自 Maggie O'Farrell 同名小说，以莎士比亚之子 Hamnet 夭折与《哈姆雷特》的创作缘起为叙事核心；由中国导演赵婷（Chloé Zhao，曾凭《无依之地》获第 93 届奥斯卡最佳导演）执导，获第 83 届金球奖最佳剧情片、第 98 届奥斯卡最佳女主角（Jessie Buckley）等荣誉。
 
